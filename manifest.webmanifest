@@ -1,0 +1,21 @@
+{
+  "name": "File2MD · Documentos a Markdown para Claude",
+  "short_name": "File2MD",
+  "description": "Convierte PDF, Word, Google Docs, PowerPoint, Excel y más a Markdown limpio para Claude. Todo en tu dispositivo.",
+  "lang": "es",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3eee6",
+  "theme_color": "#b3471b",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    { "src": "img/iconos/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/iconos/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/iconos/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "img/iconos/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

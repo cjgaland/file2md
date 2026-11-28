@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es" data-tema="claro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' data: blob:; img-src 'self' data: blob:; style-src 'self'; font-src 'self'; object-src 'none'; frame-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>File2MD · Documentos a Markdown para Claude</title>
+  <meta name="description" content="Convierte PDF, Word, Google Docs, PowerPoint, Excel y más a Markdown limpio para Claude. Todo ocurre en tu dispositivo: no se sube nada.">
+  <meta name="theme-color" content="#b3471b" id="meta-tema">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="File2MD">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="img/iconos/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="img/iconos/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="apple-touch-icon" href="img/iconos/apple-touch-icon.png">
+  <script src="js/tema.js"></script>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#editor">Saltar al resultado</a>
+
+  <div id="banner-version" class="banner-version" role="status" hidden>
+    <span id="banner-texto">Hay una nueva versión.</span>
+    <button type="button" class="boton boton-pequeno" id="btn-actualizar">Actualizar</button>
+    <button type="button" class="boton-icono boton-icono-claro" id="btn-cerrar-banner" aria-label="Cerrar aviso">×</button>
+  </div>
+
+  <header class="cabecera">
+    <div class="marca">
+      <img src="img/iconos/favicon.svg" alt="" width="36" height="36">
+      <div>
+        <h1>File2MD</h1>
+        <p class="marca-sub">Documentos a Markdown para Claude</p>
+      </div>
+    </div>
+    <p class="sello-privado" title="La conversión se hace en este dispositivo. Ningún archivo se sube a internet.">
+      <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4.5" y="10" width="15" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      Todo en tu dispositivo · no se sube nada
+    </p>
+    <div class="cabecera-acciones">
+      <button type="button" class="boton boton-pequeno" id="btn-instalar" hidden>Instalar app</button>
+      <button type="button" class="boton-icono" id="btn-tema" aria-label="Cambiar entre modo claro y oscuro" title="Modo claro / oscuro">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" class="boton-icono" id="btn-info" aria-label="Ayuda, versión e información" title="Ayuda e información">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.3 2.4c-.6.2-.9.7-.9 1.3v.7M12 16.8v.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="espacio">
+    <!-- 1 · Entrada -->
+    <section class="panel panel-entrada" aria-labelledby="t-entrada">
+      <h2 id="t-entrada" class="panel-titulo"><span class="paso" aria-hidden="true">1</span> Documentos</h2>
+
+      <div id="zona" class="zona" tabindex="0" role="button" aria-describedby="zona-formatos">
+        <svg class="zona-icono" width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 3v5h5M12 11v6m-2.6-2.6L12 17l2.6-2.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <p class="zona-texto"><strong class="solo-raton">Arrastra aquí tus documentos</strong><strong class="solo-tactil">Toca para elegir documentos</strong><span class="zona-o"> o pulsa para elegirlos</span></p>
+        <p class="zona-formatos" id="zona-formatos">PDF · Word · Google Docs · ODT · RTF · PowerPoint · Excel · HTML · TXT · CSV · fotos</p>
+        <input type="file" id="selector" multiple hidden
+          accept=".pdf,.docx,.docm,.dotx,.doc,.odt,.ods,.rtf,.pptx,.xlsx,.html,.htm,.xhtml,.txt,.text,.md,.markdown,.csv,.tsv,.json,.xml,.yaml,.yml,.log,.jpg,.jpeg,.png,.webp,.bmp,.gif,application/pdf,image/*,text/*">
+        <input type="file" id="selector-foto" accept="image/*" capture="environment" hidden>
+      </div>
+
+      <div class="entrada-extra">
+        <button type="button" class="boton boton-secundario" id="btn-pegar">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="4" width="10" height="4" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 6H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          Pegar texto
+        </button>
+        <button type="button" class="boton boton-secundario" id="btn-foto">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          Foto de un papel
+        </button>
+      </div>
+
+      <details class="opciones" id="opciones">
+        <summary>Opciones de conversión</summary>
+        <div class="opciones-cuerpo">
+          <label class="opcion"><input type="checkbox" data-opcion="cabecera"> Cabecera con título y origen</label>
+          <label class="opcion"><input type="checkbox" data-opcion="quitarMargenes"> PDF: quitar encabezados, pies y nº de página</label>
+          <label class="opcion"><input type="checkbox" data-opcion="marcarPaginas"> PDF: marcar dónde empieza cada página</label>
+          <label class="opcion"><input type="checkbox" data-opcion="ocr"> Reconocer texto en PDF escaneados (OCR)</label>
+          <label class="opcion opcion-select">Idioma del OCR
+            <select data-opcion="idiomaOcr">
+              <option value="spa">Español</option>
+              <option value="spa+eng">Español e inglés</option>
+              <option value="eng">Inglés</option>
+            </select>
+          </label>
+          <label class="opcion"><input type="checkbox" data-opcion="notasOrador"> PowerPoint: incluir notas del orador</label>
+          <label class="opcion opcion-select">Imágenes
+            <select data-opcion="imagenes">
+              <option value="marcar">Dejar una marca [Imagen]</option>
+              <option value="quitar">Quitarlas del todo</option>
+            </select>
+          </label>
+          <label class="opcion"><input type="checkbox" data-opcion="quitarUrls"> Quitar las direcciones de los enlaces</label>
+        </div>
+      </details>
+
+      <div class="lista-cabecera">
+        <span id="lista-resumen">Ningún documento todavía</span>
+        <button type="button" class="enlace" id="btn-vaciar" hidden>Vaciar lista</button>
+      </div>
+      <ul id="lista" class="lista" aria-label="Documentos cargados"></ul>
+    </section>
+
+    <!-- 2 · Resultado -->
+    <section class="panel panel-resultado" aria-labelledby="t-resultado">
+      <div class="resultado-barra">
+        <h2 id="t-resultado" class="panel-titulo"><span class="paso" aria-hidden="true">2</span> <span id="resultado-nombre">Markdown</span></h2>
+        <div class="pestanas" role="tablist" aria-label="Forma de ver el resultado">
+          <button type="button" role="tab" id="tab-md" aria-selected="true" aria-controls="editor">Markdown</button>
+          <button type="button" role="tab" id="tab-vista" aria-selected="false" aria-controls="vista">Vista previa</button>
+        </div>
+        <div class="resultado-acciones">
+          <button type="button" class="boton boton-secundario" id="btn-copiar" disabled>Copiar</button>
+          <button type="button" class="boton" id="btn-descargar" disabled>Descargar .md</button>
+          <button type="button" class="boton boton-secundario" id="btn-compartir" hidden disabled>Compartir</button>
+        </div>
+      </div>
+      <div id="aviso-reconvertir" class="aviso-reconvertir" hidden>
+        <span>Has cambiado opciones que afectan a la conversión.</span>
+        <button type="button" class="boton boton-pequeno" id="btn-reconvertir">Volver a convertir</button>
+      </div>
+      <div class="resultado-cuerpo">
+        <div id="vacio" class="vacio">
+          <h3>Convierte tus documentos en texto que Claude entiende mejor</h3>
+          <ol class="pasos-vacio">
+            <li><strong>Carga</strong> uno o varios documentos, pega texto de Google Docs o haz una foto a un papel.</li>
+            <li><strong>Revisa</strong> el Markdown: puedes corregirlo aquí mismo.</li>
+            <li><strong>Descárgalo</strong> o cópialo y súbelo al conocimiento de tu Proyecto de Claude.</li>
+          </ol>
+          <p class="vacio-nota">El Markdown ocupa muchos menos tokens que un PDF y Claude lo lee sin errores de columnas, encabezados ni pies de página. Nada sale de tu dispositivo.</p>
+          <button type="button" class="boton boton-secundario" id="btn-ejemplo">Ver un ejemplo</button>
+        </div>
+        <div id="progreso" class="progreso" hidden>
+          <p id="progreso-texto">Convirtiendo…</p>
+          <div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-labelledby="progreso-texto"><div id="progreso-barra"></div></div>
+          <button type="button" class="enlace" id="btn-cancelar">Cancelar</button>
+        </div>
+        <div id="error-activo" class="error-activo" role="alert" hidden></div>
+        <textarea id="editor" class="editor" role="tabpanel" aria-labelledby="tab-md" spellcheck="false" autocomplete="off" autocapitalize="off" title="Markdown resultante (puedes editarlo)" hidden></textarea>
+        <article id="vista" class="vista-previa" role="tabpanel" aria-labelledby="tab-vista" tabindex="0" hidden></article>
+      </div>
+    </section>
+
+    <!-- 3 · Para Claude -->
+    <aside class="panel panel-claude" aria-labelledby="t-claude">
+      <h2 id="t-claude" class="panel-titulo"><span class="paso" aria-hidden="true">3</span> Para Claude</h2>
+      <div class="claude-cuerpo">
+        <div class="tarjeta-tokens">
+          <p class="cifra" id="tok-md">—</p>
+          <p class="cifra-etiqueta">tokens estimados del Markdown</p>
+          <p class="comparacion" id="tok-comparacion" hidden></p>
+          <dl class="mini">
+            <div><dt>Palabras</dt><dd id="st-palabras">—</dd></div>
+            <div><dt>Caracteres</dt><dd id="st-caracteres">—</dd></div>
+            <div><dt>Original</dt><dd id="st-original">—</dd></div>
+          </dl>
+        </div>
+        <div id="avisos" class="avisos" aria-live="polite"></div>
+        <div class="bloque-claude">
+          <h3>Estructura</h3>
+          <ol id="estructura" class="estructura"><li class="estructura-vacia">Los títulos del documento aparecerán aquí.</li></ol>
+        </div>
+        <div class="bloque-claude lote" id="lote" hidden>
+          <h3>Todos los documentos</h3>
+          <p id="lote-resumen"></p>
+          <div class="lote-botones">
+            <button type="button" class="boton boton-secundario" id="btn-zip">Descargar todos (.zip)</button>
+            <button type="button" class="boton boton-secundario" id="btn-unir">Unir en un solo .md</button>
+          </div>
+        </div>
+        <p class="consejo"><strong>Consejo:</strong> en tu Proyecto de Claude, sube los .md a «Conocimiento del proyecto». Si el documento tiene datos de pacientes, <a id="enlace-anonimizar" target="_blank" rel="noopener noreferrer">anonimízalo antes</a>.</p>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="pie">
+    <span class="pie-version">File2MD <span id="pie-version"></span></span>
+    <button type="button" class="enlace" id="pie-ayuda">Ayuda</button>
+    <button type="button" class="enlace" id="pie-actualizar">Comprobar actualizaciones</button>
+    <a class="enlace" id="pie-sugerencias">Enviar sugerencias</a>
+    <a class="enlace" href="docs/manual.html" target="_blank" rel="noopener">Manual</a>
+    <span class="pie-autor">Carlos J. Galán Doval</span>
+  </footer>
+
+  <!-- Pegar texto -->
+  <dialog id="dlg-pegar" class="dialogo" aria-labelledby="pegar-titulo">
+    <form method="dialog" class="dialogo-marco">
+      <h2 id="pegar-titulo">Pegar texto</h2>
+      <p class="dialogo-ayuda">Copia el texto en Google Docs, Word o una página web y pégalo aquí (<kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>V</kbd>, o mantén pulsado y «Pegar» en el móvil). Se conservan títulos, listas, negritas y tablas.</p>
+      <div id="pegar-zona" class="pegar-zona" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Zona para pegar el texto"></div>
+      <label class="pegar-nombre">Nombre del archivo <input type="text" id="pegar-nombre" value="texto-pegado" maxlength="80"></label>
+      <div class="dialogo-botones">
+        <button type="submit" class="boton boton-secundario" value="cancelar">Cancelar</button>
+        <button type="button" class="boton" id="btn-pegar-convertir">Convertir</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Información, ayuda y versión -->
+  <dialog id="dlg-info" class="dialogo dialogo-grande" aria-labelledby="info-titulo">
+    <div class="dialogo-marco">
+      <div class="dialogo-cabecera">
+        <h2 id="info-titulo">File2MD · ayuda e información</h2>
+        <button type="button" class="boton-icono" id="btn-cerrar-info" aria-label="Cerrar">×</button>
+      </div>
+      <div class="info-rejilla">
+        <section>
+          <h3>Cómo se usa</h3>
+          <ol>
+            <li>Arrastra tus documentos o pulsa la zona punteada. Puedes cargar varios a la vez.</li>
+            <li>Para Google Docs: copia el texto y usa <em>Pegar texto</em>, o descárgalo en Google Docs con <em>Archivo → Descargar → Microsoft Word (.docx)</em>.</li>
+            <li>Revisa el resultado; puedes corregirlo en el propio cuadro.</li>
+            <li><em>Descargar .md</em> guarda el archivo; <em>Copiar</em> lo deja en el portapapeles.</li>
+            <li>En Claude, abre tu Proyecto y añade los .md en <em>Conocimiento del proyecto</em>.</li>
+          </ol>
+          <h3>Consejos para Claude</h3>
+          <ul>
+            <li>Un .md por tema funciona mejor que un documento enorme; si son piezas cortas, usa <em>Unir en un solo .md</em>.</li>
+            <li>La cabecera (título, origen y fecha) ayuda a Claude a citar de dónde sale cada dato.</li>
+            <li>Si un PDF tiene gráficos o tablas muy complejas, súbelo también en PDF para esa consulta concreta.</li>
+          </ul>
+        </section>
+        <section>
+          <h3>Privacidad</h3>
+          <p>La conversión se hace <strong>en este dispositivo</strong>. Los documentos no se suben a ningún servidor ni se guardan: al cerrar la página desaparecen. Solo se recuerdan tus opciones y el tema.</p>
+          <p>Antes de subir a Claude un documento con datos de pacientes, <strong>anonimízalo</strong> (nombre, NUHSA, DNI, nº de historia, fechas…). Puedes usar el <a id="info-anonimizador" target="_blank" rel="noopener noreferrer">Anonimizador RGPD</a>.</p>
+          <h3>Instalar como app</h3>
+          <details><summary>iPhone o iPad (Safari)</summary><p>Botón <em>Compartir</em> → <em>Añadir a pantalla de inicio</em>.</p></details>
+          <details><summary>Android (Chrome)</summary><p>Menú ⋮ → <em>Instalar aplicación</em> (o <em>Añadir a pantalla de inicio</em>).</p></details>
+          <details><summary>Windows (Edge)</summary><p>Menú … → <em>Aplicaciones</em> → <em>Instalar este sitio como aplicación</em>. Después, clic derecho en su icono → <em>Anclar a la barra de tareas</em>.</p></details>
+          <details><summary>Windows o Mac (Chrome)</summary><p>Icono de instalar en la barra de direcciones, o menú ⋮ → <em>Enviar, guardar y compartir</em> → <em>Instalar página como aplicación</em>.</p></details>
+          <details><summary>Mac (Safari)</summary><p>Menú <em>Archivo</em> → <em>Añadir al Dock</em>.</p></details>
+        </section>
+        <section>
+          <h3>Versión <span id="info-version"></span></h3>
+          <p class="info-fecha" id="info-fecha"></p>
+          <ul id="info-novedades"></ul>
+          <p><a href="docs/CHANGELOG.md" target="_blank" rel="noopener">Historial completo de versiones</a></p>
+          <div class="info-botones">
+            <button type="button" class="boton boton-secundario" id="info-actualizar">Comprobar actualizaciones</button>
+            <a class="boton boton-secundario" id="info-sugerencias">Enviar sugerencias</a>
+            <a class="boton boton-secundario" href="docs/manual.html" target="_blank" rel="noopener">Ver manual</a>
+            <a class="boton boton-secundario" href="docs/manual.pdf" download="Manual_File2MD.pdf">Descargar manual</a>
+          </div>
+          <p id="info-estado-version" class="info-estado" role="status"></p>
+          <h3>Créditos</h3>
+          <p class="info-creditos">Creada por <strong>Carlos J. Galán Doval</strong>. Usa pdf.js (Mozilla, Apache 2.0), mammoth.js (BSD-2), Turndown (MIT), marked (MIT) y Tesseract.js (Apache 2.0).</p>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="aviso-flotante" class="aviso-flotante" role="status" aria-live="polite"></div>
+
+  <div class="solo-impresion" id="impresion-cabecera"></div>
+
+  <script src="vendor/mammoth/mammoth.browser.min.js"></script>
+  <script src="vendor/turndown/turndown.js"></script>
+  <script src="vendor/marked/marked.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/datos.js"></script>
+  <script src="js/conversores/utilidades.js"></script>
+  <script src="js/conversores/html.js"></script>
+  <script src="js/conversores/docx.js"></script>
+  <script src="js/conversores/doc.js"></script>
+  <script src="js/conversores/odt.js"></script>
+  <script src="js/conversores/ods.js"></script>
+  <script src="js/conversores/rtf.js"></script>
+  <script src="js/conversores/pptx.js"></script>
+  <script src="js/conversores/xlsx.js"></script>
+  <script src="js/conversores/texto.js"></script>
+  <script src="js/conversores/pdf-lineas.js"></script>
+  <script src="js/conversores/pdf-bloques.js"></script>
+  <script src="js/conversores/pdf.js"></script>
+  <script src="js/conversores/ocr.js"></script>
+  <script src="js/conversores/conversor.js"></script>
+  <script src="js/vista-previa.js"></script>
+  <script src="js/acciones.js"></script>
+  <script src="js/version.js"></script>
+  <script src="js/interfaz.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

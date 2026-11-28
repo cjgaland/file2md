@@ -1,0 +1,15 @@
+# Copias de seguridad locales (nunca a GitHub)
+Backup/
+# Dependencias solo para tests
+node_modules/
+# Secretos y ficheros locales
+.env
+.env.*
+*.local.*
+.DS_Store
+# Documentos de prueba reales: solo se versionan las muestras ficticias generadas
+tests/salida/
+
+# Configuración local de Claude Code y material de apoyo (no forma parte de la app)
+.claude/
+Apoyo/

@@ -1,0 +1,9 @@
+{
+  "version": "1.0.0",
+  "fecha": "2026-11-28",
+  "novedades": [
+    "Primera versión: PDF, Word, Google Docs, ODT, RTF, PowerPoint, Excel, HTML, TXT, CSV e imágenes",
+    "OCR en el dispositivo para PDF escaneados y fotos",
+    "Recuento de tokens, descarga en .zip y unión en un solo .md"
+  ]
+}

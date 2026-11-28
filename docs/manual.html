@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual de File2MD · Documentos a Markdown para Claude</title>
+<style>
+  :root { --papel:#fffdf9; --papel2:#faf6ef; --linea:#e3d9ca; --tinta:#1f1a15; --tinta2:#54493f; --arcilla:#b3471b; --arcilla-suave:#f7e5da; --verde:#2b6a4c; --verde-suave:#e1efe6; --ambar:#855400; --ambar-suave:#fbefd6; --rojo:#a3261f; --rojo-suave:#f9e1de;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace; }
+  * { box-sizing: border-box; }
+  html { background:#f3eee6; }
+  body { margin:0 auto; max-width:820px; padding:32px 40px 60px; background:var(--papel); color:var(--tinta); font:16px/1.6 var(--sans); }
+  h1,h2,h3 { font-family:var(--serif); line-height:1.25; color:var(--tinta); }
+  h2 { font-size:1.65rem; margin:2.2em 0 .5em; padding-bottom:.25em; border-bottom:2px solid var(--arcilla); }
+  h3 { font-size:1.2rem; margin:1.6em 0 .4em; color:var(--arcilla); }
+  a { color:var(--arcilla); }
+  code,kbd { font-family:var(--mono); font-size:.9em; background:var(--papel2); border:1px solid var(--linea); border-radius:4px; padding:0 .3em; }
+  pre { font-family:var(--mono); font-size:.85rem; background:var(--papel2); border:1px solid var(--linea); border-radius:8px; padding:12px 14px; overflow-x:auto; white-space:pre-wrap; break-inside:avoid; }
+  pre code { border:0; background:none; padding:0; }
+  .portada { text-align:center; padding:70px 0 50px; border-bottom:2px solid var(--arcilla); margin-bottom:30px; }
+  .portada img { width:120px; height:120px; }
+  .portada h1 { font-size:3.2rem; margin:.3em 0 0; letter-spacing:-.01em; }
+  .portada .sub { font-family:var(--serif); font-size:1.4rem; color:var(--tinta2); margin:.2em 0 1.6em; font-style:italic; }
+  .portada p { margin:.2em 0; color:var(--tinta2); }
+  .portada .etiqueta { display:inline-block; background:var(--arcilla); color:#fff; border-radius:99px; padding:2px 14px; font-weight:600; }
+  nav.indice { background:var(--papel2); border:1px solid var(--linea); border-radius:12px; padding:8px 24px 14px; break-inside:avoid; }
+  nav.indice h2 { border:0; margin:.6em 0 .3em; }
+  nav.indice ol { columns:2; column-gap:36px; margin:0; padding-left:1.4em; }
+  nav.indice li { margin:.15em 0; break-inside:avoid; }
+  .caja { border:1px solid var(--linea); border-left:5px solid var(--arcilla); background:var(--arcilla-suave); border-radius:8px; padding:10px 16px; margin:1em 0; break-inside:avoid; }
+  .caja.ok { border-left-color:var(--verde); background:var(--verde-suave); }
+  .caja.aviso { border-left-color:var(--ambar); background:var(--ambar-suave); }
+  .caja.peligro { border-left-color:var(--rojo); background:var(--rojo-suave); }
+  .caja p { margin:.4em 0; }
+  .caja .t { font-weight:700; font-family:var(--serif); }
+  table { width:100%; border-collapse:collapse; margin:1em 0; font-size:.93rem; break-inside:avoid; }
+  th,td { border:1px solid var(--linea); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { background:var(--papel2); font-family:var(--serif); }
+  .columnas { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:1em 0; }
+  .columnas > div { border:1px solid var(--linea); border-top:4px solid var(--arcilla); border-radius:8px; padding:8px 14px; background:var(--papel2); break-inside:avoid; }
+  .columnas h3 { margin:.2em 0; }
+  .num { display:inline-block; width:1.6em; height:1.6em; line-height:1.6em; text-align:center; background:var(--arcilla); color:#fff; border-radius:50%; font-weight:700; font-size:.9rem; }
+  details { border:1px solid var(--linea); border-radius:8px; padding:6px 14px; margin:.5em 0; background:var(--papel); break-inside:avoid; }
+  details summary { cursor:pointer; font-weight:600; }
+  .faq { break-inside:avoid; margin:.9em 0; }
+  .faq h3 { margin:0 0 .15em; font-size:1.05rem; color:var(--tinta); }
+  .faq p { margin:.1em 0; }
+  footer.cierre { margin-top:3em; padding-top:1em; border-top:1px solid var(--linea); color:var(--tinta2); font-size:.9rem; text-align:center; }
+  @media (max-width:640px) { body { padding:18px; } .columnas { grid-template-columns:1fr; } nav.indice ol { columns:1; } .portada h1 { font-size:2.4rem; } }
+  @media print {
+    @page { size:A4; margin:16mm 15mm; }
+    html,body { background:#fff; }
+    body { max-width:none; padding:0; font-size:10.5pt; line-height:1.5; }
+    .portada { padding:60mm 0 20mm; break-after:page; border-bottom:0; margin:0; }
+    nav.indice { break-after:page; }
+    nav.indice ol { columns:2; }
+    h2 { break-after:avoid; }
+    h2.nueva-pagina { break-before:page; }
+    h3 { break-after:avoid; }
+    .caja,table,pre,details,.columnas > div,.faq,tr { break-inside:avoid; }
+    details { border-style:solid; }
+    a { color:var(--arcilla); text-decoration:none; }
+    * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body>
+
+<header class="portada">
+  <img src="../img/iconos/icono.svg" alt="Icono de File2MD">
+  <h1>File2MD</h1>
+  <p class="sub">Documentos a Markdown para Claude</p>
+  <p><span class="etiqueta">Versión 1.0.0</span></p>
+  <p>28/11/2026</p>
+  <p style="margin-top:2em"><strong>Manual de usuario</strong></p>
+  <p>Autor: Carlos J. Galán Doval</p>
+  <p>Médico de familia y de Urgencias · Técnico de Calidad y Seguridad del Paciente</p>
+</header>
+
+<nav class="indice" aria-label="Índice">
+  <h2>Índice</h2>
+  <ol>
+    <li><a href="#que-es">Qué es File2MD y por qué Markdown</a></li>
+    <li><a href="#privacidad">Privacidad y datos personales</a></li>
+    <li><a href="#primeros-pasos">Primeros pasos: las tres columnas</a></li>
+    <li><a href="#formatos">Formatos admitidos</a></li>
+    <li><a href="#opciones">Opciones de conversión</a></li>
+    <li><a href="#ocr">PDF escaneados y OCR</a></li>
+    <li><a href="#pegar">Pegar texto y capturas</a></li>
+    <li><a href="#foto">Foto de un papel en el móvil</a></li>
+    <li><a href="#revisar">Revisar y editar el resultado</a></li>
+    <li><a href="#claude">El panel «Para Claude»</a></li>
+    <li><a href="#salidas">Descargar, copiar, compartir, .zip y unir</a></li>
+    <li><a href="#proyecto">Subir los .md a un Proyecto de Claude</a></li>
+    <li><a href="#instalar">Instalar como app</a></li>
+    <li><a href="#actualizaciones">Actualizaciones</a></li>
+    <li><a href="#problemas">Solución de problemas y mensajes frecuentes</a></li>
+    <li><a href="#faq">Anexo: preguntas frecuentes</a></li>
+    <li><a href="#contacto">Contacto y sugerencias</a></li>
+  </ol>
+</nav>
+
+<h2 id="que-es" class="nueva-pagina">1. Qué es File2MD y por qué Markdown</h2>
+<p><strong>File2MD</strong> es una aplicación web que convierte tus documentos (PDF, Word, PowerPoint, Excel, fotos…) en <strong>Markdown</strong>, un texto sencillo con marcas para títulos, listas y tablas. Está pensada para preparar los documentos que luego vas a darle a <strong>Claude</strong>, por ejemplo en un Proyecto, gastando los menos tokens posibles.</p>
+<h3>¿Por qué Markdown y no el PDF original?</h3>
+<ul>
+  <li><strong>Menos tokens.</strong> Anthropic indica que una página de PDF cuesta, de media, <strong>entre 1.500 y 3.000 tokens</strong> (se cuenta el texto y también la imagen de la página). El mismo contenido en Markdown suele ocupar una fracción de eso. Más contenido cabe en el «Conocimiento del proyecto» y las conversaciones duran más.</li>
+  <li><strong>Lectura sin errores.</strong> En un PDF, Claude puede mezclar columnas, leer encabezados y pies de página como si fueran texto del documento o perder el orden de las tablas. El Markdown ya viene ordenado: títulos, listas y tablas bien marcados.</li>
+</ul>
+<div class="caja ok"><p><span class="t">Ejemplo ficticio.</span> Una «Guía de actuación ante la sepsis» del Hospital Comarcal de la Sierra Sur (centro inventado) de 12 páginas en PDF costaría entre 18.000 y 36.000 tokens. Convertida con File2MD, el panel «Para Claude» te mostrará la cifra real estimada y el ahorro aproximado.</p></div>
+
+<h2 id="privacidad">2. Privacidad y datos personales</h2>
+<ul>
+  <li><strong>Todo se procesa en tu dispositivo.</strong> Los documentos no se suben a ningún servidor.</li>
+  <li><strong>No se guardan documentos.</strong> Viven solo en la memoria de la pestaña y desaparecen al cerrarla o recargarla.</li>
+  <li><strong>Solo se recuerdan</strong> tus opciones de conversión y el tema (claro u oscuro), en tu propio navegador.</li>
+</ul>
+<div class="caja peligro"><p><span class="t">Aviso sobre datos personales.</span> File2MD no sube nada, pero el Markdown que generes sí lo vas a subir tú a Claude. Si el documento contiene datos de pacientes (nombre, NUHSA, DNI, nº de historia, fecha de nacimiento…), <strong>anonimízalo antes</strong>. Puedes usar el Anonimizador RGPD: <a href="https://cjgaland.github.io/anonimizador-rgpd-web/">https://cjgaland.github.io/anonimizador-rgpd-web/</a>.</p>
+<p>La aplicación te ayuda con un aviso automático cuando detecta patrones como DNI/NIE, NUHSA, «nº de historia» o «fecha de nacimiento», pero <strong>no es infalible</strong>: la responsabilidad de revisar es tuya.</p></div>
+
+<h2 id="primeros-pasos" class="nueva-pagina">3. Primeros pasos: las tres columnas</h2>
+<p>En ordenador la pantalla se divide en tres columnas numeradas. En el móvil se apilan una debajo de otra.</p>
+<div class="columnas">
+  <div><h3><span class="num">1</span> Documentos</h3><p>Aquí cargas los archivos: arrastrándolos, pulsando la zona punteada, con «Pegar texto» o con «Foto de un papel». También están las <em>Opciones de conversión</em> y la lista de documentos cargados.</p></div>
+  <div><h3><span class="num">2</span> Resultado</h3><p>Muestra el Markdown del documento seleccionado, que puedes corregir a mano. Tiene las pestañas <em>Markdown</em> y <em>Vista previa</em> y los botones Copiar, Descargar .md y Compartir.</p></div>
+  <div><h3><span class="num">3</span> Para Claude</h3><p>Tokens estimados, comparación con el PDF, avisos de la conversión, estructura de títulos, acciones para varios documentos y un consejo final.</p></div>
+</div>
+<h3>Los cuatro pasos básicos</h3>
+<ol>
+  <li><strong>Carga</strong> uno o varios documentos (puedes soltar varios a la vez).</li>
+  <li><strong>Espera</strong> a que cada uno aparezca como «listo» en la lista.</li>
+  <li><strong>Revisa</strong> el Markdown y corrígelo si hace falta.</li>
+  <li><strong>Descarga</strong> el .md (o cópialo) y súbelo a tu Proyecto de Claude.</li>
+</ol>
+<p>Si quieres probar sin riesgo, pulsa <strong>«Ver un ejemplo»</strong> en el cuadro central: carga una guía ficticia sobre sepsis.</p>
+
+<h2 id="formatos" class="nueva-pagina">4. Formatos admitidos</h2>
+<p>File2MD reconoce el formato mirando primero el <em>contenido</em> del archivo y luego su extensión, de modo que funciona incluso si el archivo está mal renombrado. El tamaño máximo es de 150 MB por archivo.</p>
+<table>
+  <thead><tr><th>Formato</th><th>Qué se conserva y qué tener en cuenta</th></tr></thead>
+  <tbody>
+    <tr><td><strong>PDF</strong></td><td>Títulos, listas y tablas. Detecta maquetaciones a <strong>dos columnas</strong> y las lee en orden. Elimina <strong>encabezados, pies y números de página</strong> repetidos (opcional). Si el PDF es escaneado, usa OCR.</td></tr>
+    <tr><td><strong>Word</strong> (.docx, .docm, .dotx) y <strong>.doc</strong> antiguo</td><td>Títulos, listas, negritas, tablas y enlaces. El <code>.doc</code> antiguo se convierte con una <strong>conversión básica</strong>: se recupera el texto, pero puede perder tablas y formato. Si puedes, guárdalo como .docx desde Word.</td></tr>
+    <tr><td><strong>Google Docs</strong></td><td>Dos vías: <strong>pegando el texto</strong> (botón «Pegar texto»), o descargando desde Google Docs con <em>Archivo → Descargar → Microsoft Word (.docx)</em> y cargando ese archivo.</td></tr>
+    <tr><td><strong>ODT</strong> y <strong>ODS</strong> (LibreOffice)</td><td>Títulos, listas y tablas en ODT; hojas con sus tablas en ODS.</td></tr>
+    <tr><td><strong>RTF</strong></td><td>Texto con su estructura básica (títulos, negritas, listas).</td></tr>
+    <tr><td><strong>PowerPoint</strong> (.pptx)</td><td>Una sección por diapositiva, con su título y contenido. Puede incluir las <strong>notas del orador</strong> (opción activada por defecto).</td></tr>
+    <tr><td><strong>Excel</strong> (.xlsx)</td><td>Una tabla por <strong>hoja</strong>. Las <strong>fechas</strong> se muestran como fechas legibles, no como números de serie.</td></tr>
+    <tr><td><strong>HTML</strong> (.html, .htm)</td><td>Títulos, listas, tablas y enlaces; se descarta lo que no es contenido.</td></tr>
+    <tr><td><strong>TXT y MD</strong> (también .log, .yaml)</td><td>Se aprovechan tal cual, con una limpieza ligera.</td></tr>
+    <tr><td><strong>CSV y TSV</strong></td><td>Se convierten en una <strong>tabla</strong> Markdown.</td></tr>
+    <tr><td><strong>JSON y XML</strong></td><td>Se presentan como bloque de código legible.</td></tr>
+    <tr><td><strong>Fotos e imágenes</strong> (JPG, PNG, WebP, BMP, GIF)</td><td>Se lee el texto mediante <strong>reconocimiento óptico (OCR)</strong>. Hay que revisar el resultado.</td></tr>
+  </tbody>
+</table>
+<h3>Qué NO se admite y qué hacer</h3>
+<table>
+  <thead><tr><th>Formato</th><th>Qué hacer</th></tr></thead>
+  <tbody>
+    <tr><td>Excel antiguo (<code>.xls</code>)</td><td>Ábrelo en Excel o Numbers y guárdalo como <code>.xlsx</code>.</td></tr>
+    <tr><td>PowerPoint antiguo (<code>.ppt</code>)</td><td>Ábrelo y guárdalo como <code>.pptx</code>.</td></tr>
+    <tr><td>Pages, Keynote, Numbers (Apple)</td><td>Exporta a Word, PowerPoint o Excel (o a PDF / CSV) desde <em>Archivo → Exportar a</em>.</td></tr>
+    <tr><td>EPUB (libros electrónicos)</td><td>Todavía no se admite.</td></tr>
+    <tr><td>Fotos HEIC del iPhone</td><td>Compártela como JPG o haz una captura de pantalla de la foto.</td></tr>
+    <tr><td>ZIP (archivos comprimidos)</td><td>Descomprímelo y convierte los documentos de dentro.</td></tr>
+    <tr><td>Accesos directos de Google Drive (<code>.gdoc</code>)</td><td>Abre el documento en Google Docs y usa <em>Archivo → Descargar → Microsoft Word (.docx)</em>, o copia el texto y pégalo.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="opciones" class="nueva-pagina">5. Opciones de conversión</h2>
+<p>Están en la columna 1, en el desplegable <em>Opciones de conversión</em>. Se recuerdan entre sesiones. Si cambias una que afecta a documentos ya convertidos, aparece un aviso con el botón <strong>«Volver a convertir»</strong>.</p>
+<table>
+  <thead><tr><th>Opción</th><th>Qué hace</th><th>Por defecto</th></tr></thead>
+  <tbody>
+    <tr><td>Cabecera con título y origen</td><td>Añade al principio un bloque con título, nombre del archivo, formato, nº de páginas y fecha de conversión. Ayuda a Claude a citar de dónde sale cada dato.</td><td>Sí</td></tr>
+    <tr><td>PDF: quitar encabezados, pies y nº de página</td><td>Elimina el texto que se repite en cada página y que ensucia la lectura.</td><td>Sí</td></tr>
+    <tr><td>PDF: marcar dónde empieza cada página</td><td>Inserta un comentario <code>&lt;!-- Página 7 --&gt;</code> al comienzo de cada página, útil si necesitas citar «página 7».</td><td>No</td></tr>
+    <tr><td>Reconocer texto en PDF escaneados (OCR)</td><td>Si una página no tiene texto seleccionable, la «lee» como imagen.</td><td>Sí</td></tr>
+    <tr><td>Idioma del OCR</td><td>Español, Español e inglés, o Inglés.</td><td>Español</td></tr>
+    <tr><td>PowerPoint: incluir notas del orador</td><td>Añade las notas de cada diapositiva.</td><td>Sí</td></tr>
+    <tr><td>Imágenes</td><td>«Dejar una marca [Imagen]» indica dónde había una imagen; «Quitarlas del todo» las elimina.</td><td>Dejar marca</td></tr>
+    <tr><td>Quitar las direcciones de los enlaces</td><td>Deja solo el texto de los enlaces, sin la URL. Ahorra tokens.</td><td>No</td></tr>
+  </tbody>
+</table>
+
+<h2 id="ocr">6. PDF escaneados y OCR</h2>
+<p>Un PDF escaneado es, en realidad, una foto de cada página. File2MD lo detecta y, con la opción OCR activada, reconoce el texto de esas páginas.</p>
+<ul>
+  <li><strong>La primera vez</strong> que se necesita, se carga el motor de reconocimiento y los idiomas (unos <strong>9 MB</strong>). Tarda un poco; después queda en la memoria del navegador y es más rápido.</li>
+  <li><strong>Idiomas:</strong> español, inglés o ambos a la vez. Elige «Español e inglés» si el documento mezcla ambos (artículos con términos en inglés, por ejemplo).</li>
+  <li>El reconocimiento también ocurre <strong>en tu dispositivo</strong>: nada se envía fuera.</li>
+</ul>
+<div class="caja aviso"><p><span class="t">Revisa siempre cifras y dosis.</span> El OCR puede confundir 1 con 7, 0 con O, o la coma con el punto. En un texto clínico, un error así es grave. File2MD añade un aviso, pero <strong>contrasta con el original cualquier cifra, dosis o nombre de medicamento</strong>. Para mejorar el resultado: buena luz, papel recto, sin sombras y buena resolución.</p></div>
+
+<h2 id="pegar">7. Pegar texto y capturas</h2>
+<ul>
+  <li><strong>Botón «Pegar texto»:</strong> abre un cuadro donde pegas el contenido. Se conservan títulos, listas, negritas y tablas. Puedes poner nombre al archivo y pulsar «Convertir». En el móvil, mantén pulsado y elige «Pegar».</li>
+  <li><strong>Atajo:</strong> pulsa <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>V</kbd> <strong>en cualquier parte de la app</strong> (fuera de los cuadros de texto) y lo pegado se convierte directamente.</li>
+  <li><strong>Capturas de pantalla:</strong> si lo que tienes en el portapapeles es una imagen (una captura), también se admite y se convierte con OCR.</li>
+</ul>
+<p>Es la vía recomendada para <strong>Google Docs</strong>: abre el documento, selecciona todo (<kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>A</kbd>), copia y pega en File2MD.</p>
+
+<h2 id="foto">8. «Foto de un papel» en el móvil</h2>
+<p>El botón <strong>«Foto de un papel»</strong> abre la cámara del móvil o tableta. Haz la foto al documento y File2MD lo convierte con OCR.</p>
+<ul>
+  <li>Coloca el papel plano, bien iluminado y sin sombras.</li>
+  <li>Encuadra solo el documento y evita reflejos.</li>
+  <li>Si la foto sale torcida o borrosa, se mostrará un aviso de baja calidad: repítela.</li>
+  <li>Revisa cifras y dosis como con cualquier OCR.</li>
+</ul>
+
+<h2 id="revisar" class="nueva-pagina">9. Revisar y editar el resultado</h2>
+<ul>
+  <li><strong>Pestaña Markdown:</strong> el texto tal y como se enviará a Claude. Es editable: corrige errores, borra lo que sobre.</li>
+  <li><strong>Pestaña Vista previa:</strong> cómo se vería el documento ya formateado (títulos, tablas…). Sirve para comprobar que la estructura es correcta.</li>
+  <li><strong>Panel «Estructura»</strong> (columna 3): lista de los títulos detectados. Si faltan o están mal jerarquizados, el documento original probablemente no usaba estilos de título.</li>
+</ul>
+<p>Los documentos que hayas editado a mano no se vuelven a convertir al cambiar las opciones, para no perder tus correcciones.</p>
+
+<h2 id="claude">10. El panel «Para Claude»</h2>
+<ul>
+  <li><strong>Tokens estimados</strong> del Markdown: una cifra orientativa de cuánto ocupará en Claude. También muestra palabras, caracteres y tamaño del original.</li>
+  <li><strong>Comparación con el PDF:</strong> en los PDF, indica cuánto costaría el original (entre 1.500 y 3.000 tokens por página) y el <strong>ahorro aproximado</strong> con Markdown.</li>
+  <li><strong>Avisos:</strong> incidencias de la conversión (por ejemplo, «maquetación a dos columnas detectada», «página escaneada», «texto obtenido por OCR: revisa cifras y dosis») y el aviso de <strong>posibles datos personales</strong>. Si todo va bien, verás «Conversión sin incidencias».</li>
+  <li><strong>Estructura</strong> del documento y, con varios documentos cargados, el bloque <strong>«Todos los documentos»</strong>.</li>
+</ul>
+
+<h2 id="salidas">11. Descargar, copiar, compartir, .zip y unir</h2>
+<table>
+  <thead><tr><th>Botón</th><th>Qué hace</th></tr></thead>
+  <tbody>
+    <tr><td>Descargar .md</td><td>Guarda el documento actual como archivo Markdown.</td></tr>
+    <tr><td>Copiar</td><td>Lo deja en el portapapeles, para pegarlo en un chat de Claude.</td></tr>
+    <tr><td>Compartir</td><td>Aparece en dispositivos que lo permiten (móviles y tabletas): envía el archivo a otra app.</td></tr>
+    <tr><td>Descargar todos (.zip)</td><td>Con varios documentos, los agrupa en un único <code>File2MD_documentos.zip</code>.</td></tr>
+    <tr><td>Unir en un solo .md</td><td>Fusiona todos en un único archivo, separados por líneas y con su título. Útil para piezas cortas del mismo tema.</td></tr>
+  </tbody>
+</table>
+<p>Si intentas vaciar la lista, recargar o cerrar con documentos sin descargar ni copiar, la app te pedirá confirmación.</p>
+
+<h2 id="proyecto" class="nueva-pagina">12. Subir los .md a un Proyecto de Claude</h2>
+<ol>
+  <li>En Claude, abre (o crea) tu <strong>Proyecto</strong>.</li>
+  <li>Busca la sección <strong>«Conocimiento del proyecto»</strong>.</li>
+  <li>Añade los archivos .md descargados.</li>
+  <li>Empieza una conversación dentro del proyecto: Claude podrá consultar esos documentos.</li>
+</ol>
+<h3>Consejos</h3>
+<ul>
+  <li><strong>Un .md por tema</strong> funciona mejor que un documento enorme. Si son piezas cortas, usa «Unir en un solo .md».</li>
+  <li><strong>Conserva la cabecera</strong> (título, origen y fecha): ayuda a Claude a citar de dónde sale cada dato.</li>
+  <li>Si un PDF tiene gráficos o tablas muy complejas, súbelo <strong>también en PDF</strong> para esa consulta concreta.</li>
+  <li>Antes de subir, comprueba que no hay datos de pacientes.</li>
+</ul>
+
+<h2 id="instalar">13. Instalar como app</h2>
+<p>File2MD es una aplicación web instalable: tendrás su icono como cualquier otra app y funcionará sin conexión una vez cargada.</p>
+<details open><summary>iPhone o iPad (Safari)</summary><p>Botón <em>Compartir</em> → <em>Añadir a pantalla de inicio</em>.</p></details>
+<details open><summary>Android (Chrome)</summary><p>Menú ⋮ → <em>Instalar aplicación</em> (o <em>Añadir a pantalla de inicio</em>).</p></details>
+<details open><summary>Windows (Edge)</summary><p>Menú … → <em>Aplicaciones</em> → <em>Instalar este sitio como aplicación</em>. Después, clic derecho en su icono → <em>Anclar a la barra de tareas</em>.</p></details>
+<details open><summary>Windows o Mac (Chrome)</summary><p>Icono de instalar en la barra de direcciones, o menú ⋮ → <em>Enviar, guardar y compartir</em> → <em>Instalar página como aplicación</em>.</p></details>
+<details open><summary>Mac (Safari)</summary><p>Menú <em>Archivo</em> → <em>Añadir al Dock</em>.</p></details>
+<p>Cuando el navegador lo permite, también aparece el botón <strong>«Instalar app»</strong> en la cabecera.</p>
+
+<h2 id="actualizaciones">14. Actualizaciones</h2>
+<ul>
+  <li><strong>Banner automático:</strong> la app comprueba si hay versión nueva al abrirla, cada 30 minutos y al volver a la pestaña. Si la hay, aparece un aviso arriba con el botón <strong>«Actualizar»</strong>. Nunca se recarga sola.</li>
+  <li><strong>Comprobar actualizaciones:</strong> botón en el pie de la página y en la ventana de ayuda (icono «?»). Te dice si ya tienes la última versión.</li>
+  <li>Al actualizar, <strong>se pierden los documentos no descargados</strong>: descarga o copia antes. La app te lo pregunta.</li>
+</ul>
+
+<h2 id="problemas" class="nueva-pagina">15. Solución de problemas y mensajes frecuentes</h2>
+<table>
+  <thead><tr><th>Mensaje o síntoma</th><th>Qué significa y qué hacer</th></tr></thead>
+  <tbody>
+    <tr><td>«Este PDF está protegido con contraseña…»</td><td>Ábrelo, quita la protección o imprímelo de nuevo como PDF y vuelve a intentarlo.</td></tr>
+    <tr><td>«El archivo no es un PDF válido o está dañado»</td><td>Prueba a abrirlo con otro programa. Si no abre, pide el original de nuevo.</td></tr>
+    <tr><td>«No se ha podido convertir este archivo…»</td><td>Ábrelo y guárdalo de nuevo (por ejemplo, como PDF o .docx) y reinténtalo.</td></tr>
+    <tr><td>«El archivo pesa más de 150 MB»</td><td>Divide el documento en partes más pequeñas.</td></tr>
+    <tr><td>«El archivo está vacío»</td><td>Comprueba que el archivo se descargó entero.</td></tr>
+    <tr><td>«No se reconoce el formato…»</td><td>Comprueba la lista de formatos admitidos (sección 4).</td></tr>
+    <tr><td>«Es un Excel/PowerPoint antiguo…»</td><td>Guárdalo como .xlsx / .pptx y reconviértelo.</td></tr>
+    <tr><td>«Una página no tiene texto seleccionable (parece escaneada)»</td><td>Activa «Reconocer texto en PDF escaneados (OCR)» y pulsa «Volver a convertir».</td></tr>
+    <tr><td>«Este navegador no permite reconocer texto…» o «No se ha podido iniciar el OCR»</td><td>Usa Chrome, Edge o Safari actualizados.</td></tr>
+    <tr><td>«No se ha podido cargar el lector de PDF» o el OCR</td><td>Comprueba la conexión y recarga la página. La primera carga necesita conexión.</td></tr>
+    <tr><td>«La imagen tiene poca calidad»</td><td>Repite la foto con más luz, sin sombras y con el papel recto.</td></tr>
+    <tr><td>«El PDF no contiene texto que se pueda extraer»</td><td>Probablemente son solo imágenes: activa el OCR.</td></tr>
+    <tr><td>«No se ha podido copiar»</td><td>Usa «Descargar .md».</td></tr>
+    <tr><td>«No se ha podido comprobar: revisa la conexión»</td><td>Sin internet no se puede consultar la versión. La app sigue funcionando.</td></tr>
+    <tr><td>El resultado tiene el texto desordenado</td><td>Comprueba la vista previa y, si el PDF tiene un diseño muy complejo, súbelo también en PDF a Claude.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="faq" class="nueva-pagina">Anexo. Preguntas frecuentes</h2>
+<div class="faq"><h3>1. ¿File2MD sube mis documentos a internet?</h3><p>No. Todo se procesa en tu dispositivo. No hay servidor que reciba tus archivos.</p></div>
+<div class="faq"><h3>2. ¿Se guarda algo cuando cierro la página?</h3><p>Solo tus opciones de conversión y el tema. Los documentos y el texto desaparecen.</p></div>
+<div class="faq"><h3>3. ¿Puedo usarla sin conexión?</h3><p>Una vez cargada e instalada, sí. La primera vez que se usa el OCR hace falta que se carguen sus componentes (unos 9 MB).</p></div>
+<div class="faq"><h3>4. ¿Cuánto ahorro de tokens puedo esperar?</h3><p>Depende del documento. En PDF, el panel «Para Claude» te muestra una comparación estimada con el coste de subir el PDF (1.500–3.000 tokens por página según Anthropic).</p></div>
+<div class="faq"><h3>5. ¿Por qué no se ven bien las tablas de mi PDF?</h3><p>Las tablas en PDF son un dibujo, no una estructura, y a veces la detección no es perfecta. Revisa la vista previa; si es una tabla crítica, corrígela a mano o sube también el PDF.</p></div>
+<div class="faq"><h3>6. ¿Puedo convertir varios documentos a la vez?</h3><p>Sí. Se procesan uno tras otro y luego puedes descargarlos en un .zip o unirlos en un único .md.</p></div>
+<div class="faq"><h3>7. ¿Qué hago con un documento de Google Docs?</h3><p>Copia el texto y usa «Pegar texto», o descárgalo desde Google Docs como Word (.docx) y cárgalo.</p></div>
+<div class="faq"><h3>8. ¿Es seguro fiarse del OCR?</h3><p>Es una ayuda, no una garantía. Revisa siempre cifras, dosis y nombres con el original.</p></div>
+<div class="faq"><h3>9. ¿Por qué mi foto del iPhone no se abre?</h3><p>Las fotos HEIC no se admiten directamente. Compártela como JPG o haz una captura de pantalla.</p></div>
+<div class="faq"><h3>10. ¿Qué hago con un .xls o .ppt antiguo?</h3><p>Ábrelo en Excel/PowerPoint y guárdalo como .xlsx/.pptx.</p></div>
+<div class="faq"><h3>11. ¿Puedo editar el Markdown antes de descargarlo?</h3><p>Sí, el cuadro central es editable. Lo que dejes ahí es lo que se descarga o copia.</p></div>
+<div class="faq"><h3>12. ¿Qué es la cabecera y debo quitarla?</h3><p>Es un bloque con título, origen y fecha. Recomendamos conservarla; si no la quieres, desactiva «Cabecera con título y origen».</p></div>
+<div class="faq"><h3>13. ¿Puedo usar File2MD con documentos con datos de pacientes?</h3><p>La conversión es local, pero al subir el resultado a Claude estás enviando esos datos. Anonimiza antes con el Anonimizador RGPD.</p></div>
+<div class="faq"><h3>14. ¿Cómo sé que tengo la última versión?</h3><p>Pulsa «Comprobar actualizaciones» en el pie de la página. Si hay una nueva, verás el banner con «Actualizar».</p></div>
+<div class="faq"><h3>15. ¿Funciona con documentos en otros idiomas?</h3><p>Los documentos con texto se convierten en cualquier idioma. El OCR está preparado para español e inglés.</p></div>
+
+<h2 id="contacto">Contacto y sugerencias</h2>
+<p>¿Has encontrado un error o tienes una idea para mejorar File2MD? Usa el botón <strong>«Enviar sugerencias»</strong> del pie de la aplicación o escribe a <a href="mailto:cjgaland@gmail.com">cjgaland@gmail.com</a>.</p>
+<p>Si es un fallo con un documento concreto, cuéntame el formato y el mensaje que aparece, pero <strong>no adjuntes documentos con datos de pacientes</strong>.</p>
+
+<footer class="cierre">
+  File2MD v1.0.0 · 28/11/2026 · Creada por Carlos J. Galán Doval<br>
+  Usa pdf.js (Mozilla, Apache-2.0), mammoth.js (BSD-2), Turndown (MIT), marked (MIT) y Tesseract.js (Apache-2.0).
+</footer>
+
+</body>
+</html>

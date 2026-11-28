@@ -1,0 +1,16 @@
+{
+  "name": "file2md",
+  "version": "1.0.0",
+  "private": true,
+  "description": "File2MD · Convierte documentos a Markdown para Claude, todo en el navegador. Este package.json solo sirve para los tests: la app no necesita compilación.",
+  "scripts": {
+    "test": "node --test tests/",
+    "muestras": "bash tests/generar-muestras-oficina.sh && bash tests/generar-muestras-pdf.sh"
+  },
+  "devDependencies": {
+    "linkedom": "0.18.15",
+    "mammoth": "1.13.0",
+    "pdfjs-dist": "6.5.438",
+    "turndown": "7.2.5"
+  }
+}
