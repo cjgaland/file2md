@@ -41,6 +41,10 @@
   .columnas { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:1em 0; }
   .columnas > div { border:1px solid var(--linea); border-top:4px solid var(--arcilla); border-radius:8px; padding:8px 14px; background:var(--papel2); break-inside:avoid; }
   .columnas h3 { margin:.2em 0; }
+  .semaforo-demo { display:inline-block; border-radius:99px; padding:1px 12px; font-weight:700; font-size:.9rem; border:1px solid var(--linea); }
+  .semaforo-demo.alta { background:var(--verde-suave); color:var(--verde); border-color:var(--verde); }
+  .semaforo-demo.media { background:var(--ambar-suave); color:var(--ambar); border-color:var(--ambar); }
+  .semaforo-demo.baja { background:var(--rojo-suave); color:var(--rojo); border-color:var(--rojo); }
   .num { display:inline-block; width:1.6em; height:1.6em; line-height:1.6em; text-align:center; background:var(--arcilla); color:#fff; border-radius:50%; font-weight:700; font-size:.9rem; }
   details { border:1px solid var(--linea); border-radius:8px; padding:6px 14px; margin:.5em 0; background:var(--papel); break-inside:avoid; }
   details summary { cursor:pointer; font-weight:600; }
@@ -72,7 +76,7 @@
   <img src="../img/iconos/icono.svg" alt="Icono de File2MD">
   <h1>File2MD</h1>
   <p class="sub">Documentos a Markdown para Claude</p>
-  <p><span class="etiqueta">Versión 1.0.0</span></p>
+  <p><span class="etiqueta">Versión 1.1.0</span></p>
   <p>28/11/2026</p>
   <p style="margin-top:2em"><strong>Manual de usuario</strong></p>
   <p>Autor: Carlos J. Galán Doval</p>
@@ -90,10 +94,11 @@
     <li><a href="#ocr">PDF escaneados y OCR</a></li>
     <li><a href="#pegar">Pegar texto y capturas</a></li>
     <li><a href="#foto">Foto de un papel en el móvil</a></li>
-    <li><a href="#revisar">Revisar y editar el resultado</a></li>
-    <li><a href="#claude">El panel «Para Claude»</a></li>
-    <li><a href="#salidas">Descargar, copiar, compartir, .zip y unir</a></li>
+    <li><a href="#revisar">Revisar y editar: colores, original y «A la par»</a></li>
+    <li><a href="#claude">El panel «Para Claude»: fiabilidad, tokens y datos</a></li>
+    <li><a href="#salidas">Descargar, copiar, compartir, .zip, unir y dividir</a></li>
     <li><a href="#proyecto">Subir los .md a un Proyecto de Claude</a></li>
+    <li><a href="#compartir-android">Recibir archivos desde «Compartir» (Android)</a></li>
     <li><a href="#instalar">Instalar como app</a></li>
     <li><a href="#actualizaciones">Actualizaciones</a></li>
     <li><a href="#problemas">Solución de problemas y mensajes frecuentes</a></li>
@@ -121,11 +126,12 @@
 <p>La aplicación te ayuda con un aviso automático cuando detecta patrones como DNI/NIE, NUHSA, «nº de historia» o «fecha de nacimiento», pero <strong>no es infalible</strong>: la responsabilidad de revisar es tuya.</p></div>
 
 <h2 id="primeros-pasos" class="nueva-pagina">3. Primeros pasos: las tres columnas</h2>
-<p>En ordenador la pantalla se divide en tres columnas numeradas. En el móvil se apilan una debajo de otra.</p>
+<p>La primera vez que abres la app aparece una <strong>portada de bienvenida</strong> con dos botones: «Empezar» y «Ver un ejemplo». Puedes volver a verla cuando quieras pulsando el <strong>logotipo de la cabecera</strong>.</p>
+<p>En ordenador la pantalla se divide en tres columnas numeradas. En el móvil, cada una ocupa la <strong>pantalla completa</strong> y se cambia de una a otra con la <strong>barra inferior</strong> (Documentos, Markdown, Para Claude).</p>
 <div class="columnas">
   <div><h3><span class="num">1</span> Documentos</h3><p>Aquí cargas los archivos: arrastrándolos, pulsando la zona punteada, con «Pegar texto» o con «Foto de un papel». También están las <em>Opciones de conversión</em> y la lista de documentos cargados.</p></div>
-  <div><h3><span class="num">2</span> Resultado</h3><p>Muestra el Markdown del documento seleccionado, que puedes corregir a mano. Tiene las pestañas <em>Markdown</em> y <em>Vista previa</em> y los botones Copiar, Descargar .md y Compartir.</p></div>
-  <div><h3><span class="num">3</span> Para Claude</h3><p>Tokens estimados, comparación con el PDF, avisos de la conversión, estructura de títulos, acciones para varios documentos y un consejo final.</p></div>
+  <div><h3><span class="num">2</span> Resultado</h3><p>Muestra el Markdown del documento seleccionado, que puedes corregir a mano. Tiene las pestañas <em>Markdown</em>, <em>Vista previa</em> y, en PDF y fotos, <em>Original</em>, y los botones Copiar, Descargar .md y Compartir.</p></div>
+  <div><h3><span class="num">3</span> Para Claude</h3><p>Tokens y ahorro frente al original, semáforo de fiabilidad, avisos, herramientas, datos del documento, estructura de títulos, acciones para varios documentos y un consejo final.</p></div>
 </div>
 <h3>Los cuatro pasos básicos</h3>
 <ol>
@@ -134,7 +140,8 @@
   <li><strong>Revisa</strong> el Markdown y corrígelo si hace falta.</li>
   <li><strong>Descarga</strong> el .md (o cópialo) y súbelo a tu Proyecto de Claude.</li>
 </ol>
-<p>Si quieres probar sin riesgo, pulsa <strong>«Ver un ejemplo»</strong> en el cuadro central: carga una guía ficticia sobre sepsis.</p>
+<p>Si quieres probar sin riesgo, pulsa <strong>«Ver un ejemplo»</strong> (en la portada o en el cuadro central): carga una guía ficticia sobre sepsis.</p>
+<p>En la lista de documentos, cada archivo lleva una etiqueta con su extensión y un <strong>color según el tipo</strong> (PDF, Word, hoja de cálculo, presentación, imagen, web u otro texto), para distinguirlos de un vistazo.</p>
 
 <h2 id="formatos" class="nueva-pagina">4. Formatos admitidos</h2>
 <p>File2MD reconoce el formato mirando primero el <em>contenido</em> del archivo y luego su extensión, de modo que funciona incluso si el archivo está mal renombrado. El tamaño máximo es de 150 MB por archivo.</p>
@@ -211,23 +218,67 @@
   <li>Revisa cifras y dosis como con cualquier OCR.</li>
 </ul>
 
-<h2 id="revisar" class="nueva-pagina">9. Revisar y editar el resultado</h2>
+<h2 id="revisar" class="nueva-pagina">9. Revisar y editar: colores, original y «A la par»</h2>
 <ul>
-  <li><strong>Pestaña Markdown:</strong> el texto tal y como se enviará a Claude. Es editable: corrige errores, borra lo que sobre.</li>
+  <li><strong>Pestaña Markdown:</strong> el texto tal y como se enviará a Claude. Es editable: corrige errores, borra lo que sobre. Ahora se muestra <strong>con colores</strong>: títulos, listas, tablas, cabecera… se distinguen a simple vista, y puedes seguir escribiendo con normalidad.</li>
   <li><strong>Pestaña Vista previa:</strong> cómo se vería el documento ya formateado (títulos, tablas…). Sirve para comprobar que la estructura es correcta.</li>
-  <li><strong>Panel «Estructura»</strong> (columna 3): lista de los títulos detectados. Si faltan o están mal jerarquizados, el documento original probablemente no usaba estilos de título.</li>
+  <li><strong>Pestaña Original</strong> (solo en PDF y fotos): el documento original, <strong>página a página</strong>, para comparar con lo que ha entendido la conversión.</li>
+  <li><strong>Panel «Estructura»</strong> (columna 3): lista de los títulos detectados. Si faltan o están mal jerarquizados, el documento original probablemente no usaba estilos de título. Al pulsar un título, el original salta a esa página.</li>
 </ul>
+<h3>Botón «A la par»</h3>
+<p>En pantallas anchas (<strong>1.500 píxeles o más</strong>) aparece junto a las pestañas el botón <strong>«A la par»</strong>: el Markdown queda a la izquierda y el original (o la vista previa, si el documento no tiene original) a la derecha. Al <strong>desplazar el Markdown</strong>, o al <strong>pulsar un título en «Estructura»</strong>, el original salta a la página correspondiente. Es la forma más cómoda de revisar cifras, dosis y tablas.</p>
+<div class="caja"><p><span class="t">Privacidad del original.</span> El original que ves en esa pestaña se muestra desde la memoria de tu navegador; no se sube ni se guarda en ningún sitio.</p></div>
 <p>Los documentos que hayas editado a mano no se vuelven a convertir al cambiar las opciones, para no perder tus correcciones.</p>
 
-<h2 id="claude">10. El panel «Para Claude»</h2>
+<h2 id="claude">10. El panel «Para Claude»: fiabilidad, tokens y datos</h2>
 <ul>
   <li><strong>Tokens estimados</strong> del Markdown: una cifra orientativa de cuánto ocupará en Claude. También muestra palabras, caracteres y tamaño del original.</li>
-  <li><strong>Comparación con el PDF:</strong> en los PDF, indica cuánto costaría el original (entre 1.500 y 3.000 tokens por página) y el <strong>ahorro aproximado</strong> con Markdown.</li>
   <li><strong>Avisos:</strong> incidencias de la conversión (por ejemplo, «maquetación a dos columnas detectada», «página escaneada», «texto obtenido por OCR: revisa cifras y dosis») y el aviso de <strong>posibles datos personales</strong>. Si todo va bien, verás «Conversión sin incidencias».</li>
   <li><strong>Estructura</strong> del documento y, con varios documentos cargados, el bloque <strong>«Todos los documentos»</strong>.</li>
 </ul>
 
-<h2 id="salidas">11. Descargar, copiar, compartir, .zip y unir</h2>
+<h3>Semáforo de fiabilidad</h3>
+<p>Resume cuánto fiarte de la conversión: <span class="semaforo-demo alta">Fiabilidad alta</span> <span class="semaforo-demo media">Fiabilidad media</span> <span class="semaforo-demo baja">Fiabilidad baja</span>. Debajo van los <strong>motivos</strong> y un <strong>consejo</strong>. Los motivos pueden ser:</p>
+<table>
+  <thead><tr><th>Motivo</th><th>Nivel</th></tr></thead>
+  <tbody>
+    <tr><td>Páginas escaneadas sin texto (OCR desactivado o fallido) o con apenas texto extraído</td><td>Baja</td></tr>
+    <tr><td>Texto reconocido por OCR (PDF o foto)</td><td>Media; baja si el OCR tiene poca calidad</td></tr>
+    <tr><td>Tablas reconstruidas</td><td>Media</td></tr>
+    <tr><td>Maquetación a dos columnas</td><td>Media</td></tr>
+    <tr><td>Imágenes o gráficos cuyo contenido no pasa al texto</td><td>Media</td></tr>
+    <tr><td>Word antiguo (.doc), conversión básica</td><td>Media</td></tr>
+    <tr><td>Hoja de cálculo recortada por su tamaño</td><td>Media</td></tr>
+  </tbody>
+</table>
+<p>Cuenta siempre el peor de los motivos. «Alta» significa que no se ha detectado nada dudoso, no que sea infalible: en un texto clínico, contrasta igualmente las dosis.</p>
+
+<h3>Barras de ahorro de tokens</h3>
+<p>En PDF y fotos, el panel dibuja dos barras: lo que costaría dar a Claude el <strong>original</strong> y lo que cuesta el <strong>Markdown</strong>, con el porcentaje aproximado de ahorro.</p>
+<ul>
+  <li><strong>PDF:</strong> entre <strong>1.500 y 3.000 tokens por página</strong> (según Anthropic, se cuenta el texto y la imagen de cada página).</li>
+  <li><strong>Foto:</strong> <strong>ancho × alto / 750</strong>, después de que Claude reduzca la imagen a un máximo de <strong>1.568 píxeles</strong> de lado mayor y unos <strong>1,15 megapíxeles</strong>.</li>
+</ul>
+<p>Son cifras orientativas, no una factura.</p>
+
+<h3>Botón «Que lo transcriba Claude»</h3>
+<p>Copia al portapapeles una instrucción para pegarla en Claude <strong>junto al documento original</strong>. Úsalo cuando la fiabilidad <strong>no sea alta</strong> (por ejemplo, un escaneado de mala calidad o un PDF con tablas complejas). El texto copiado es este (con el nombre de tu archivo):</p>
+<pre><code>Transcribe íntegramente el documento adjunto («nombre.pdf») a Markdown limpio, para usarlo como conocimiento de un Proyecto.
+
+- No resumas, no omitas ni reformules nada: copia todo el texto en su orden de lectura.
+- Usa # para el título del documento y ## / ### para los apartados, respetando la jerarquía original.
+- Convierte las tablas en tablas Markdown con todas sus filas, columnas y cifras; si hay celdas combinadas, repite el valor en cada celda.
+- Conserva listas, avisos en negrita y unidades exactamente como están (dosis, mg, ml/h, %).
+- Describe brevemente entre corchetes los gráficos, algoritmos o imágenes con información: [Figura: …].
+- Omite encabezados, pies y números de página repetidos.
+- Si algo es ilegible, escribe [ilegible] en lugar de suponerlo.
+- Devuelve solo el Markdown, sin comentarios antes ni después.</code></pre>
+<div class="caja aviso"><p><span class="t">Ojo con los datos personales.</span> Con este botón sí le das a Claude el documento original, no solo el Markdown. Si tiene datos de pacientes, anonimízalo antes.</p></div>
+
+<h3>Datos del documento</h3>
+<p>El desplegable <strong>«Datos del documento»</strong> permite indicar <strong>título</strong>, <strong>servicio o unidad</strong>, <strong>versión</strong> y <strong>vigente hasta</strong>. Se añaden a la <strong>cabecera YAML</strong> del .md, de modo que Claude sepa de qué servicio es el documento y si sigue vigente. Respetan lo que hayas editado a mano en el resto del texto. El <strong>servicio se recuerda durante la sesión</strong> y se rellena solo en los siguientes documentos que cargues (al cerrar la pestaña se olvida). Si vacías un campo, se borra de la cabecera.</p>
+
+<h2 id="salidas">11. Descargar, copiar, compartir, .zip, unir y dividir</h2>
 <table>
   <thead><tr><th>Botón</th><th>Qué hace</th></tr></thead>
   <tbody>
@@ -236,8 +287,11 @@
     <tr><td>Compartir</td><td>Aparece en dispositivos que lo permiten (móviles y tabletas): envía el archivo a otra app.</td></tr>
     <tr><td>Descargar todos (.zip)</td><td>Con varios documentos, los agrupa en un único <code>File2MD_documentos.zip</code>.</td></tr>
     <tr><td>Unir en un solo .md</td><td>Fusiona todos en un único archivo, separados por líneas y con su título. Útil para piezas cortas del mismo tema.</td></tr>
+    <tr><td>Dividir por capítulos (.zip)</td><td>Con un documento largo, genera <strong>un .md por apartado</strong> dentro de un .zip. Cada uno lleva su propia cabecera y la marca «parte N de M». Solo aparece si el documento tiene al menos dos apartados.</td></tr>
   </tbody>
 </table>
+<h3>¿Por qué dividir por capítulos?</h3>
+<p>En un Proyecto de Claude, los archivos pequeños y temáticos se aprovechan mejor que uno enorme: Claude localiza la información con más precisión y, en una conversación, solo necesita cargar lo que viene al caso. Cada parte lleva el título del documento y su cabecera, así que se entiende por sí sola.</p>
 <p>Si intentas vaciar la lista, recargar o cerrar con documentos sin descargar ni copiar, la app te pedirá confirmación.</p>
 
 <h2 id="proyecto" class="nueva-pagina">12. Subir los .md a un Proyecto de Claude</h2>
@@ -249,13 +303,24 @@
 </ol>
 <h3>Consejos</h3>
 <ul>
-  <li><strong>Un .md por tema</strong> funciona mejor que un documento enorme. Si son piezas cortas, usa «Unir en un solo .md».</li>
+  <li><strong>Un .md por tema</strong> funciona mejor que un documento enorme. Si el documento es largo, usa «Dividir por capítulos (.zip)»; si son piezas cortas, «Unir en un solo .md».</li>
+  <li>Si la fiabilidad no es alta, sube también el original y usa «Que lo transcriba Claude».</li>
   <li><strong>Conserva la cabecera</strong> (título, origen y fecha): ayuda a Claude a citar de dónde sale cada dato.</li>
   <li>Si un PDF tiene gráficos o tablas muy complejas, súbelo <strong>también en PDF</strong> para esa consulta concreta.</li>
   <li>Antes de subir, comprueba que no hay datos de pacientes.</li>
 </ul>
 
-<h2 id="instalar">13. Instalar como app</h2>
+<h2 id="compartir-android" class="nueva-pagina">13. Recibir archivos desde «Compartir» (Android)</h2>
+<p>En <strong>Android</strong>, una vez <strong>instalada la app</strong> (sección 14), File2MD aparece en el menú <strong>«Compartir»</strong> de otras aplicaciones (correo, WhatsApp, Archivos…). Es la vía más rápida para convertir un PDF que te ha llegado al móvil.</p>
+<ol>
+  <li>Abre el archivo o el mensaje en la otra app y pulsa <strong>Compartir</strong>.</li>
+  <li>Elige <strong>File2MD</strong> en la lista.</li>
+  <li>La app se abre y <strong>convierte el archivo sola</strong>. Revisa el resultado, descárgalo o cópialo.</li>
+</ol>
+<div class="caja ok"><p><span class="t">No queda guardado.</span> El archivo pasa un instante por la memoria del navegador solo para entregárselo a la app y se borra en el acto. Después vive solo en la pestaña, como cualquier otro documento.</p></div>
+<div class="caja aviso"><p><span class="t">En iPhone y iPad no está disponible</span>, porque Safari no permite que una app web aparezca en el menú «Compartir». Alternativa: abre File2MD y carga el archivo con la zona punteada, o guárdalo en «Archivos» y selecciónalo desde ahí.</p></div>
+
+<h2 id="instalar">14. Instalar como app</h2>
 <p>File2MD es una aplicación web instalable: tendrás su icono como cualquier otra app y funcionará sin conexión una vez cargada.</p>
 <details open><summary>iPhone o iPad (Safari)</summary><p>Botón <em>Compartir</em> → <em>Añadir a pantalla de inicio</em>.</p></details>
 <details open><summary>Android (Chrome)</summary><p>Menú ⋮ → <em>Instalar aplicación</em> (o <em>Añadir a pantalla de inicio</em>).</p></details>
@@ -264,14 +329,14 @@
 <details open><summary>Mac (Safari)</summary><p>Menú <em>Archivo</em> → <em>Añadir al Dock</em>.</p></details>
 <p>Cuando el navegador lo permite, también aparece el botón <strong>«Instalar app»</strong> en la cabecera.</p>
 
-<h2 id="actualizaciones">14. Actualizaciones</h2>
+<h2 id="actualizaciones">15. Actualizaciones</h2>
 <ul>
   <li><strong>Banner automático:</strong> la app comprueba si hay versión nueva al abrirla, cada 30 minutos y al volver a la pestaña. Si la hay, aparece un aviso arriba con el botón <strong>«Actualizar»</strong>. Nunca se recarga sola.</li>
   <li><strong>Comprobar actualizaciones:</strong> botón en el pie de la página y en la ventana de ayuda (icono «?»). Te dice si ya tienes la última versión.</li>
   <li>Al actualizar, <strong>se pierden los documentos no descargados</strong>: descarga o copia antes. La app te lo pregunta.</li>
 </ul>
 
-<h2 id="problemas" class="nueva-pagina">15. Solución de problemas y mensajes frecuentes</h2>
+<h2 id="problemas" class="nueva-pagina">16. Solución de problemas y mensajes frecuentes</h2>
 <table>
   <thead><tr><th>Mensaje o síntoma</th><th>Qué significa y qué hacer</th></tr></thead>
   <tbody>
@@ -310,12 +375,17 @@
 <div class="faq"><h3>14. ¿Cómo sé que tengo la última versión?</h3><p>Pulsa «Comprobar actualizaciones» en el pie de la página. Si hay una nueva, verás el banner con «Actualizar».</p></div>
 <div class="faq"><h3>15. ¿Funciona con documentos en otros idiomas?</h3><p>Los documentos con texto se convierten en cualquier idioma. El OCR está preparado para español e inglés.</p></div>
 
+<div class="faq"><h3>16. ¿Qué significa el semáforo de fiabilidad?</h3><p>Indica cuánto fiarte de la conversión. <strong>Alta:</strong> no se ha detectado nada dudoso. <strong>Media:</strong> hay partes que conviene comparar con el original (OCR, tablas reconstruidas, dos columnas, imágenes, .doc antiguo). <strong>Baja:</strong> faltan páginas o el texto es poco fiable (páginas escaneadas sin leer, OCR de mala calidad). Los motivos y un consejo aparecen debajo del semáforo, en el panel «Para Claude».</p></div>
+<div class="faq"><h3>17. ¿Cuándo uso «Que lo transcriba Claude»?</h3><p>Cuando la fiabilidad no es alta y el documento es importante: copias la instrucción, la pegas en Claude y le adjuntas el <strong>documento original</strong>. Claude lo transcribe él mismo a Markdown. Gasta más tokens que usar el Markdown de File2MD, así que resérvalo para los casos difíciles. Si el documento tiene datos de pacientes, anonimízalo antes.</p></div>
+<div class="faq"><h3>18. ¿Por qué dividir por capítulos?</h3><p>Porque en un Proyecto de Claude, varios archivos pequeños y temáticos (cada uno con su cabecera y su «parte N de M») se consultan mejor que un único archivo larguísimo, y las conversaciones gastan menos contexto.</p></div>
+<div class="faq"><h3>19. ¿Cómo comparto un PDF desde el móvil?</h3><p>En <strong>Android</strong>, con File2MD instalada: abre el PDF (en el correo, WhatsApp o Archivos), pulsa <em>Compartir</em> y elige <em>File2MD</em>; se convierte solo y no queda guardado. En <strong>iPhone</strong> no es posible: abre File2MD y pulsa la zona de carga para elegir el PDF desde «Archivos».</p></div>
+
 <h2 id="contacto">Contacto y sugerencias</h2>
 <p>¿Has encontrado un error o tienes una idea para mejorar File2MD? Usa el botón <strong>«Enviar sugerencias»</strong> del pie de la aplicación o escribe a <a href="mailto:cjgaland@gmail.com">cjgaland@gmail.com</a>.</p>
 <p>Si es un fallo con un documento concreto, cuéntame el formato y el mensaje que aparece, pero <strong>no adjuntes documentos con datos de pacientes</strong>.</p>
 
 <footer class="cierre">
-  File2MD v1.0.0 · 28/11/2026 · Creada por Carlos J. Galán Doval<br>
+  File2MD v1.1.0 · 28/11/2026 · Creada por Carlos J. Galán Doval<br>
   Usa pdf.js (Mozilla, Apache-2.0), mammoth.js (BSD-2), Turndown (MIT), marked (MIT) y Tesseract.js (Apache-2.0).
 </footer>
 

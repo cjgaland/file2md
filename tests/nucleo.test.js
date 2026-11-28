@@ -160,3 +160,41 @@ test("utilidades: un ZIP que declara un tamaño descomprimido enorme se rechaza"
   for (let i = zip.length - 22; i >= 0; i--) if (dv.getUint32(i, true) === 0x02014b50) { dv.setUint32(i + 24, 400 * 1024 * 1024, true); break; }
   assert.throws(() => U.abrirZip(zip), /demasiado/);
 });
+
+test("acciones: la cabecera se actualiza con los metadatos sin tocar el cuerpo", async () => {
+  const { F2M } = await cargar();
+  require("../js/vista-previa.js");
+  require("../js/acciones.js");
+  const md = "---\ntitulo: Guía\norigen: g.pdf\nconvertido: 2026-11-28\n---\n\n# Guía\n\nTexto editado a mano.\n";
+  const r = F2M.acciones.conCabecera(md, { servicio: "Urgencias", vigencia: "2027-12-31", version_documento: "", titulo: "Guía de sepsis" });
+  assert.equal(r, "---\ntitulo: Guía de sepsis\norigen: g.pdf\nservicio: Urgencias\nvigencia: 2027-12-31\nconvertido: 2026-11-28\n---\n\n# Guía\n\nTexto editado a mano.\n");
+  assert.equal(F2M.acciones.conCabecera("# Sin cabecera\n", { servicio: "UCI" }), "---\nservicio: UCI\n---\n\n# Sin cabecera\n");
+});
+
+test("acciones: dividir por capítulos crea un .md autónomo por apartado", async () => {
+  const { F2M } = await cargar();
+  require("../js/vista-previa.js");
+  require("../js/acciones.js");
+  const md = "---\ntitulo: Guía de sepsis\norigen: g.pdf\n---\n\n# Guía de sepsis\n\n" + "Introducción larga del documento que merece su propia parte. ".repeat(6) + "\n\n## 1. Criterios\n\nA\n\n```\n## no es un título\n```\n\n## 2. Tratamiento\n\nB\n";
+  const partes = F2M.acciones.dividir(md, "guía sepsis.pdf");
+  assert.deepEqual(partes.map(p => p.nombre), ["guía sepsis_01_introduccion.md", "guía sepsis_02_1-criterios.md", "guía sepsis_03_2-tratamiento.md"]);
+  assert.match(partes[1].texto, /^---\ntitulo: "Guía de sepsis — 1. Criterios"\norigen: g.pdf\nparte: 2 de 3\n---\n\n# Guía de sepsis\n\n\*Parte 2 de 3\*\n\n## 1. Criterios\n\nA\n\n```\n## no es un título\n```\n$/);
+  assert.deepEqual(F2M.acciones.dividir("# Solo un título\n\ntexto", "x.md"), []);
+});
+
+test("calidad: semáforo según el tipo de conversión", async () => {
+  const { F2M, convertir } = await cargar();
+  require("../js/calidad.js");
+  const Q = F2M.calidad;
+  const docx = await convertir("guia_sepsis.docx");
+  assert.equal(Q.evaluar(docx, docx.final).nivel, "alta");
+  const pdf = await convertir("guia_sepsis_chrome.pdf");
+  const ev = Q.evaluar(pdf, pdf.final);
+  assert.equal(ev.nivel, "media");
+  assert.ok(ev.motivos.some(m => /tablas reconstruidas/.test(m)));
+  assert.equal(Q.evaluar({ clave: "pdf", meta: { paginas: 3, escaneadas: 2, paginasOcr: 0 } }, "# x\n\n" + "texto ".repeat(20)).nivel, "baja");
+  assert.equal(Q.evaluar({ clave: "imagen", meta: { confianzaOcr: 40 } }, "texto ".repeat(20)).nivel, "baja");
+  assert.deepEqual(Q.tokensDelOriginal({ clave: "pdf", meta: { paginas: 2 } }), { desde: 3000, hasta: 6000, etiqueta: "PDF (2 pág.)" });
+  assert.equal(Q.tokensDelOriginal({ clave: "imagen", meta: { ancho: 4032, alto: 3024 } }).desde, 1533);
+  assert.match(Q.instruccionClaude("guía.pdf"), /^Transcribe íntegramente el documento adjunto \(«guía.pdf»\)/);
+});

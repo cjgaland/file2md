@@ -12,6 +12,7 @@
   const F2M = (raiz.F2M = raiz.F2M || {});
   const CLAVE_OPCIONES = "file2md-opciones";
   const CLAVE_TEMA = "file2md-tema";
+  const CLAVE_PORTADA = "file2md-portada-vista";
 
   const OPCIONES_POR_DEFECTO = Object.freeze({
     cabecera: true,
@@ -53,6 +54,10 @@
   const leerTema = () => leer(CLAVE_TEMA);
   const guardarTema = tema => (tema === "claro" || tema === "oscuro") && escribir(CLAVE_TEMA, tema);
 
-  F2M.datos = { OPCIONES_POR_DEFECTO, leerOpciones, guardarOpciones, validarOpciones, leerTema, guardarTema };
+  // Portada de bienvenida: "1" cuando ya se ha visto
+  const leerPortadaVista = () => leer(CLAVE_PORTADA);
+  const guardarPortadaVista = () => escribir(CLAVE_PORTADA, "1");
+
+  F2M.datos = { OPCIONES_POR_DEFECTO, leerOpciones, guardarOpciones, validarOpciones, leerTema, guardarTema, leerPortadaVista, guardarPortadaVista };
   if (typeof module === "object" && module.exports) module.exports = F2M.datos;
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -16,7 +16,7 @@
 
   // Cabecera YAML (--- … ---) → lista de pares [clave, valor] y el resto del texto
   function separarCabecera(md) {
-    const texto = String(md || "");
+    const texto = String(md || "").replace(/\r\n?/g, "\n");
     const m = /^---\n([\s\S]*?)\n---\n+/.exec(texto);
     if (!m) return { meta: [], cuerpo: texto };
     const meta = m[1].split("\n").map(linea => {

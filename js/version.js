@@ -14,14 +14,16 @@
 
   const F2M = (raiz.F2M = raiz.F2M || {});
 
-  const VERSION = "1.0.0";
+  const VERSION = "1.1.0";
   const FECHA = "28/11/2026";
   const NOVEDADES = [
-    "Primera versión: PDF, Word (.docx y .doc), Google Docs, ODT, RTF, PowerPoint, Excel, HTML, TXT, CSV e imágenes.",
-    "PDF: títulos, listas, tablas y dos columnas; quita encabezados, pies y números de página.",
-    "Reconocimiento de texto (OCR) en PDF escaneados y fotos, en el propio dispositivo.",
-    "Recuento de tokens, cabecera de metadatos, descarga en .zip y unión en un solo .md."
+    "Portada de bienvenida y editor de Markdown con colores.",
+    "Ver el original (PDF o foto) página a página, también «a la par» con el Markdown en pantallas anchas.",
+    "Semáforo de fiabilidad, barras de ahorro de tokens y botón «Que lo transcriba Claude» para documentos difíciles.",
+    "Datos del documento en la cabecera (servicio, versión, vigencia), dividir por capítulos y recibir archivos desde «Compartir» en Android.",
+    "Móvil: cada sección a pantalla completa con barra inferior; colores por tipo de archivo."
   ];
+
 
   let registro = null;
   let bannerMostrado = false;

@@ -27,6 +27,11 @@
     return el;
   }
 
+  // Familia de formato → color del distintivo de la lista
+  const FAMILIAS = { pdf: "pdf", docx: "word", docm: "word", dotx: "word", doc: "word", odt: "word", rtf: "word",
+    xlsx: "hoja", ods: "hoja", csv: "hoja", tsv: "hoja", pptx: "presentacion",
+    jpg: "imagen", jpeg: "imagen", png: "imagen", webp: "imagen", gif: "imagen", bmp: "imagen", html: "web", htm: "web", xhtml: "web" };
+
   // ---------- Lista ----------
   function detalleItem(item) {
     if (item.estado === "hecho") return `${item.resultado.meta.tipo} · ≈ ${numero(U().estimarTokens(item.markdown))} tokens`;
@@ -50,7 +55,9 @@
     quitar.type = "button";
     quitar.setAttribute("aria-label", `Quitar ${item.nombre} de la lista`);
     quitar.addEventListener("click", e => { e.stopPropagation(); manejadores.quitar(item.id); });
-    tarjeta.append(crear("span", "item-ext", ext.slice(0, 4)), textos, crear("span", `item-estado ${item.estado}`, ETIQUETAS[item.estado]));
+    const distintivo = crear("span", "item-ext", ext.slice(0, 4));
+    distintivo.dataset.familia = FAMILIAS[ext] || "texto";
+    tarjeta.append(distintivo, textos, crear("span", `item-estado ${item.estado}`, ETIQUETAS[item.estado]));
     if (item.estado === "procesando") {
       const barra = crear("div", "item-barra");
       const relleno = crear("div");
@@ -99,8 +106,11 @@
   }
 
   // ---------- Resultado ----------
-  function mostrarSolo(id) {
-    for (const otro of ["vacio", "progreso", "error-activo", "editor", "vista"]) $(otro).hidden = otro !== id;
+  const PANELES = ["vacio", "progreso", "error-activo", "editor-marco", "vista", "original"];
+
+  function mostrar(lista) {
+    for (const id of PANELES) $(id).hidden = !lista.includes(id);
+    document.querySelector(".resultado-cuerpo").classList.toggle("a-la-par", lista.length > 1);
   }
 
   function botonesResultado(activo) {
@@ -111,46 +121,43 @@
     $("btn-compartir").disabled = !listo;
   }
 
+  // Pestañas (Markdown, Vista previa, Original) y botón «A la par»
+  function pestanas(estado, item, activa) {
+    const listo = !!item && item.estado === "hecho";
+    $("tab-original").hidden = !(listo && F2M.vistas.tieneOriginal(item));
+    $("btn-alapar").hidden = !(listo && F2M.vistas.hayAnchoParaALaPar());
+    $("btn-alapar").setAttribute("aria-pressed", String(!!estado.aLaPar));
+    // «A la par»: el Markdown ya está siempre a la izquierda; las pestañas eligen el panel derecho
+    $("tab-md").hidden = listo && !!estado.aLaPar && F2M.vistas.hayAnchoParaALaPar();
+    for (const [id, clave] of [["tab-md", "md"], ["tab-vista", "vista"], ["tab-original", "original"]]) {
+      $(id).setAttribute("aria-selected", String(activa === clave));
+      $(id).tabIndex = activa === clave ? 0 : -1;
+    }
+  }
+
   function resultado(estado, item, pideReconvertir) {
     botonesResultado(item);
     $("resultado-nombre").textContent = item ? item.nombre : "Markdown";
     $("aviso-reconvertir").hidden = !pideReconvertir;
-    if (!item) return mostrarSolo("vacio");
+    if (!item || item.estado !== "hecho") pestanas(estado, item, "md");
+    if (!item) return mostrar(["vacio"]);
     if (item.estado === "cola" || item.estado === "procesando") {
-      mostrarSolo("progreso");
+      mostrar(["progreso"]);
       return progreso(item, true);
     }
     if (item.estado === "error") {
       $("error-activo").textContent = item.error;
-      return mostrarSolo("error-activo");
+      return mostrar(["error-activo"]);
     }
-    if (estado.vista === "vista") {
-      $("vista").innerHTML = F2M.vistaPrevia.aHtml(item.markdown);   // HTML saneado en vista-previa.js
-      return mostrarSolo("vista");
-    }
-    if ($("editor").value !== item.markdown) $("editor").value = item.markdown;
-    mostrarSolo("editor");
-  }
-
-  // Patrón de pestañas: solo la activa entra en el orden de tabulación (las flechas cambian)
-  function pestanas(vista) {
-    const md = vista !== "vista";
-    $("tab-md").setAttribute("aria-selected", String(md));
-    $("tab-vista").setAttribute("aria-selected", String(!md));
-    $("tab-md").tabIndex = md ? 0 : -1;
-    $("tab-vista").tabIndex = md ? -1 : 0;
+    const lista = F2M.vistas.paneles(estado, item);
+    pestanas(estado, item, F2M.vistas.pestanaActiva(lista));
+    mostrar(lista);
+    if (lista.includes("vista")) $("vista").innerHTML = F2M.vistaPrevia.aHtml(item.markdown);   // HTML saneado en vista-previa.js
+    if (lista.includes("editor-marco")) F2M.vistas.pintarEditor(item.markdown);
+    if (lista.includes("original")) F2M.vistas.pintarOriginal(item);
   }
 
   // ---------- Para Claude ----------
-  function comparacionPdf(item, tokens) {
-    const meta = item.resultado.meta || {};
-    if (item.resultado.clave !== "pdf" || !meta.paginas) return null;
-    const [min, max] = F2M.config.tokensPorPaginaPdf;
-    const desde = meta.paginas * min, hasta = meta.paginas * max;
-    const ahorro = Math.round((1 - tokens / ((desde + hasta) / 2)) * 100);
-    return { texto: `Como PDF, Claude gastaría ≈ ${numero(desde)}–${numero(hasta)} tokens (${numero(meta.paginas)} pág.).`, ahorro: ahorro > 5 ? ahorro : 0 };
-  }
-
   function estadisticas(item) {
     const listo = item && item.estado === "hecho";
     const md = listo ? item.markdown : "";
@@ -159,13 +166,7 @@
     $("st-palabras").textContent = listo ? numero(U().contarPalabras(md)) : "—";
     $("st-caracteres").textContent = listo ? numero(md.length) : "—";
     $("st-original").textContent = item && !item.pegado ? tamano(item.tamano) : "—";
-    const comparacion = listo ? comparacionPdf(item, tokens) : null;
-    const caja = $("tok-comparacion");
-    caja.hidden = !comparacion;
-    caja.replaceChildren();
-    if (!comparacion) return;
-    caja.append(comparacion.texto);
-    if (comparacion.ahorro) caja.append(" Con Markdown ahorras ", crear("strong", "", `≈ ${comparacion.ahorro} %`), ".");
+    F2M.panelClaude.pintar(item, tokens);
   }
 
   // Aviso preventivo: patrones típicos de datos personales de pacientes
@@ -187,7 +188,6 @@
       const encontrados = datosPersonales(item.markdown);
       if (encontrados.length) hijos.push(crear("p", "aviso", `Posibles datos personales (${encontrados.join(", ")}). Si son de pacientes, anonimiza el documento antes de subirlo a Claude.`));
       for (const a of item.avisos || []) hijos.push(crear("p", "aviso", a));
-      if (!hijos.length) hijos.push(crear("p", "aviso ok", "Conversión sin incidencias."));
     }
     caja.replaceChildren(...hijos);
   }

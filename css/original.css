@@ -1,0 +1,55 @@
+/* ============================================================
+   original.css — File2MD · visor del documento original
+   ============================================================ */
+
+.original {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--papel-3);
+  padding: 12px;
+}
+
+.original-pagina {
+  /* la hoja es blanca también en modo oscuro */
+  background: #fff;
+  color: #6f6358;
+  max-width: 100%;
+  margin: 0 auto 14px;
+  box-shadow: var(--sombra);
+}
+
+.original-pagina canvas,
+.original-pagina img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #fff;
+}
+
+.original-pagina figcaption {
+  margin: 0;
+  padding: 4px 0 6px;
+  font-size: 11px;
+  text-align: center;
+  color: var(--tinta-3);
+}
+
+:root[data-tema="oscuro"] .original-pagina { background: #fff; }
+:root[data-tema="oscuro"] .original-pagina figcaption { color: #6f6358; }
+
+.original-cargando {
+  margin: 24px 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--tinta-3);
+}
+
+.original-error {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  background: var(--rojo-suave);
+  color: var(--rojo);
+}

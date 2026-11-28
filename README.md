@@ -15,6 +15,15 @@ Si un documento contiene datos de pacientes, anonimízalo antes de subirlo a Cla
 PDF (también escaneados, con OCR), Word (.docx y .doc antiguo), Google Docs (pegando el texto o como .docx), ODT, ODS, RTF, PowerPoint (.pptx), Excel (.xlsx), HTML, TXT/MD, CSV/TSV, JSON/XML y fotos (JPG, PNG, WebP, BMP, GIF).
 No se admiten .xls, .ppt, Pages, Keynote, Numbers, EPUB, HEIC ni ZIP (la app indica qué hacer en cada caso).
 
+## Novedades de la v1.1.0
+
+- **Portada** de bienvenida (vuelve al pulsar el logotipo) y **editor de Markdown con colores**.
+- **Original** de PDF y fotos página a página, y botón **«A la par»** (pantallas de 1.500 px o más) con salto a la página al desplazar o pulsar un título.
+- **Semáforo de fiabilidad**, **barras de ahorro de tokens** y botón **«Que lo transcriba Claude»**.
+- **Datos del documento** (servicio, versión, vigencia) en la cabecera YAML y **dividir por capítulos (.zip)**.
+- **Móvil** con cada sección a pantalla completa y barra inferior; **colores por tipo de archivo**.
+- **Android**: aparece en el menú «Compartir» tras instalar la app (no disponible en iPhone).
+
 ## Cómo usarla
 
 1. Abre la app y arrastra tus documentos (o usa «Pegar texto» / «Foto de un papel»).
@@ -28,7 +37,11 @@ Manual completo: [docs/manual.html](docs/manual.html) · [docs/manual.pdf](docs/
 ```
 index.html          Interfaz
 css/estilos.css     Estilos («papel y tinta», tema claro/oscuro)
+css/portada.css     Estilos de la portada
 js/                 Módulos F2M.* (app, interfaz, datos, acciones, versión...)
+                    portada, resaltado (editor con colores), vistas y original (pestañas,
+                    «A la par»), calidad (semáforo, tokens, instrucción), panel-claude,
+                    movil (barra inferior) y compartido (recibir desde «Compartir»)
 js/conversores/     Un conversor por formato + despachador (conversor.js)
 vendor/             Librerías de terceros incluidas (sin CDN)
 img/iconos/         Iconos y favicones

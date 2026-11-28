@@ -1,0 +1,69 @@
+/* ============================================================
+   editor.css — capa de resaltado del editor Markdown
+   Un <pre class="editor-capa"> va detrás del textarea.editor.con-color,
+   que tiene el texto transparente. Fuente, relleno y ajuste de línea
+   deben ser idénticos a .editor (estilos.css), y los tokens solo pueden
+   cambiar color, fondo o subrayado: nunca peso, estilo, tamaño ni
+   espaciado, porque desalinearían la capa.
+   ============================================================ */
+.editor-marco { position: relative; flex: 1; min-height: 0; display: flex; }
+
+.editor-capa {
+  position: absolute; inset: 0; margin: 0; overflow: hidden; pointer-events: none;
+  padding: 18px 22px 18px 34px;
+  font: 13.5px/1.65 var(--mono); color: var(--tinta); tab-size: 2;
+  white-space: pre-wrap; overflow-wrap: break-word; word-break: normal;
+  scrollbar-gutter: stable;
+  background:
+    linear-gradient(90deg, transparent 22px, color-mix(in srgb, var(--arcilla) 35%, transparent) 22px 23px, transparent 23px),
+    var(--papel-2);
+}
+
+.editor.con-color {
+  color: transparent; -webkit-text-fill-color: transparent;
+  caret-color: var(--tinta); background: transparent;
+  scrollbar-gutter: stable; position: relative; z-index: 1;
+}
+.editor.con-color::selection { background: color-mix(in srgb, var(--arcilla) 28%, transparent); }
+
+@media (min-width: 1600px) {
+  .editor-capa { font-size: 14px; }
+}
+@media (max-width: 820px) {
+  .editor-marco { min-height: 60vh; }
+  .editor-capa {
+    padding-left: 28px;
+    background:
+      linear-gradient(90deg, transparent 16px, color-mix(in srgb, var(--arcilla) 35%, transparent) 16px 17px, transparent 17px),
+      var(--papel-2);
+  }
+}
+
+/* ---------- Tokens (solo color, fondo, subrayado) ---------- */
+.editor-capa .r-cabecera { color: var(--ambar); background: var(--ambar-suave); border-radius: 3px; }
+.editor-capa .r-clave { color: var(--ambar); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--ambar) 45%, transparent); text-underline-offset: 3px; }
+
+.editor-capa .r-titulo { color: var(--arcilla); }
+.editor-capa .r-t1 { background: var(--arcilla-suave); border-radius: 3px; }
+.editor-capa .r-marca { color: var(--tinta-3); }
+.editor-capa .r-titulo .r-marca { color: var(--arcilla); }
+
+.editor-capa .r-negrita { color: var(--tinta); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--tinta) 30%, transparent); text-underline-offset: 3px; }
+.editor-capa .r-cursiva { color: var(--tinta-2); text-decoration: underline dotted; text-decoration-color: color-mix(in srgb, var(--tinta-2) 45%, transparent); text-underline-offset: 3px; }
+
+.editor-capa .r-codigo { color: var(--rojo); background: var(--papel-3); border-radius: 3px; }
+.editor-capa .r-bloque { color: var(--tinta-2); background: var(--papel-3); }
+
+.editor-capa .r-tabla { color: var(--verde); }
+.editor-capa .r-tabla-sep { color: var(--tinta-3); }
+.editor-capa .r-tabla .r-marca { color: var(--verde); }
+
+.editor-capa .r-enlace { color: var(--arcilla); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--arcilla) 40%, transparent); text-underline-offset: 3px; }
+.editor-capa .r-url { color: var(--tinta-3); text-decoration: none; }
+
+.editor-capa .r-comentario,
+.editor-capa .r-imagen { color: var(--tinta-3); }
+.editor-capa .r-imagen { background: var(--papel-3); border-radius: 3px; }
+
+.editor-capa .r-cita { color: var(--tinta-2); }
+.editor-capa .r-regla { color: var(--tinta-3); background: var(--papel-3); border-radius: 3px; }

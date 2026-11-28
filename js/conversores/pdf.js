@@ -147,7 +147,7 @@
       progreso: (f, t) => avisar(ctx, 0.6 + 0.35 * f, t),
       cancelado: ctx && ctx.cancelado
     });
-    return { extras: r.paginas, avisos: r.avisos };
+    return { extras: r.paginas, avisos: r.avisos, confianza: r.confianza };
   }
 
   function avisosFinales(datos) {
@@ -158,6 +158,21 @@
     if (datos.paginasOcr) a.push(`Texto reconocido por OCR en ${datos.paginasOcr === 1 ? "una página" : datos.paginasOcr + " páginas"}: revisa cifras, dosis y nombres, porque el OCR puede equivocarse.`);
     if (datos.paginasDosColumnas) a.push(`Detectada maquetación a dos columnas en ${datos.paginasDosColumnas === 1 ? "una página" : datos.paginasDosColumnas + " páginas"}: se ha leído primero la columna izquierda.`);
     return a;
+  }
+
+  // Datos para el semáforo de fiabilidad y para sincronizar con el original
+  function datosDeCalidad(bloques, digitales, ocr, paginasDosColumnas) {
+    const titulosPorPagina = bloques.filter(b => b.tipo === "titulo").map(b => [b.texto, b.pagina]);
+    for (const e of ocr.extras || []) {
+      for (const m of String(e.markdown).matchAll(/^#{1,6}\s+(.+)$/gm)) titulosPorPagina.push([m[1].trim(), e.pagina]);
+    }
+    return {
+      tablas: bloques.filter(b => b.tipo === "tabla").length,
+      paginasDosColumnas,
+      imagenes: digitales.reduce((s, p) => s + (p.imagenes || 0), 0),
+      confianzaOcr: ocr.confianza,
+      titulosPorPagina
+    };
   }
 
   // ---------- Conversión ----------
@@ -183,13 +198,14 @@
       const { lineas, paginasDosColumnas } = F2M.pdfLineas.construirLineas(digitales, { quitarMargenes: o.quitarMargenes !== false });
       const bloques = F2M.pdfBloques.construirBloques(lineas);
       const markdown = F2M.pdfBloques.renderizar(bloques, { marcarPaginas: !!o.marcarPaginas }, ocr.extras);
+      const calidad = datosDeCalidad(bloques, digitales, ocr, paginasDosColumnas);
       const sinOcr = escaneadas.filter(p => !conOcr.has(p.numero));
       const avisos = avisosFinales({ sinOcr, paginasOcr: conOcr.size, paginasDosColumnas }).concat(ocr.avisos);
       if (!markdown.trim() && !sinOcr.length) avisos.push("El PDF no contiene texto que se pueda extraer.");
       return {
         markdown,
         avisos,
-        meta: { tipo: "PDF", paginas: doc.numPages, paginasOcr: conOcr.size, escaneadas: escaneadas.length, titulo: await tituloDePdf(doc) }
+        meta: Object.assign({ tipo: "PDF", paginas: doc.numPages, paginasOcr: conOcr.size, escaneadas: escaneadas.length, titulo: await tituloDePdf(doc) }, calidad)
       };
     } finally {
       // Libera la memoria y el proceso auxiliar de pdf.js

@@ -134,8 +134,9 @@
     const escala = Math.min(1, LADO_MAXIMO / Math.max(img.width, img.height));
     const { lienzo, c } = lienzoBlanco(img.width * escala, img.height * escala);
     c.drawImage(img, 0, 0, lienzo.width, lienzo.height);
+    const dimensiones = { ancho: img.width, alto: img.height };
     if (img.close) img.close();
-    return lienzo;
+    return Object.assign(lienzo, { dimensiones });
   }
 
   const liberar = lienzo => { lienzo.width = 0; lienzo.height = 0; };
@@ -148,7 +149,7 @@
     const informar = (f, t) => { if (ctx && ctx.progreso) ctx.progreso(f, t); };
     informar(0, "Preparando el reconocimiento de texto (la primera vez tarda un poco)…");
     const motor = await crearMotor(opciones, f => informar((hecho + f) / total, `Reconociendo texto (OCR): página ${Math.min(hecho + 1, total)} de ${total}…`));
-    const paginas = [], bajas = [];
+    const paginas = [], bajas = [], confianzas = [];
     try {
       for (const n of numeros) {
         cancelar(ctx);
@@ -157,13 +158,15 @@
         try { ({ data } = await motor.recognize(lienzo)); } finally { liberar(lienzo); }
         paginas.push({ pagina: n, markdown: textoOcrAMarkdown(data.text) });
         if (data.confidence < CONFIANZA_BAJA) bajas.push(n);
+        confianzas.push(data.confidence);
         hecho++;
       }
     } finally {
       await motor.terminate();
     }
     const avisos = bajas.length ? [`La calidad del escaneo es baja en ${bajas.length === 1 ? "la página " + bajas[0] : "las páginas " + bajas.join(", ")}: revisa el texto con cuidado.`] : [];
-    return { paginas, avisos };
+    const confianza = confianzas.length ? Math.round(Math.min(...confianzas)) : undefined;
+    return { paginas, avisos, confianza };
   }
 
   const TIPOS_IMAGEN = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", bmp: "image/bmp" };
@@ -180,7 +183,8 @@
       const { data } = await motor.recognize(lienzo);
       const avisos = ["Texto obtenido por reconocimiento óptico (OCR): revisa cifras, dosis y nombres."];
       if (data.confidence < CONFIANZA_BAJA) avisos.push("La imagen tiene poca calidad: prueba con más luz, sin sombras y con el papel recto.");
-      return { markdown: textoOcrAMarkdown(data.text), avisos, meta: { tipo: "Imagen (OCR)" } };
+      const meta = Object.assign({ tipo: "Imagen (OCR)", confianzaOcr: Math.round(data.confidence) }, lienzo.dimensiones);
+      return { markdown: textoOcrAMarkdown(data.text), avisos, meta };
     } finally {
       liberar(lienzo);
       if (motor) await motor.terminate();

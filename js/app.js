@@ -18,7 +18,7 @@
   const RE_MENSAJE_PROPIO = /[áéíóúñ¿¡]|^(El|La|Los|Las|No|Este|Esta|Es|Hay|Ese|Ábrelo|Conversión)\s/;
   const MENSAJE_GENERICO = "No se ha podido convertir este archivo. Puede estar dañado, protegido o tener un formato poco habitual. Prueba a abrirlo y guardarlo de nuevo (por ejemplo, como PDF o .docx).";
 
-  const estado = { items: [], activo: null, vista: "md", opciones: F2M.datos.leerOpciones(), trabajando: false, cancelar: null };
+  const estado = { items: [], activo: null, vista: "md", aLaPar: false, ultimoServicio: "", opciones: F2M.datos.leerOpciones(), trabajando: false, cancelar: null };
   let siguienteId = 1;
 
   const activo = () => estado.items.find(i => i.id === estado.activo) || null;
@@ -41,7 +41,7 @@
   function pintar() {
     const item = activo();
     I.lista(estado, manejadores);
-    I.pestanas(estado.vista);
+    F2M.movil.contador(estado.items.length);
     I.resultado(estado, item, pideReconvertir(item));
     pintarPanelClaude(item);
   }
@@ -59,7 +59,8 @@
   function nuevoItem(datos) {
     return Object.assign({
       id: siguienteId++, estado: "cola", progreso: 0, textoProgreso: "", resultado: null,
-      markdown: "", editado: false, guardado: false, avisos: [], error: "", opcionesUsadas: null
+      markdown: "", editado: false, guardado: false, avisos: [], error: "", opcionesUsadas: null,
+      datosDoc: estado.ultimoServicio ? { servicio: estado.ultimoServicio } : {}
     }, datos);
   }
 
@@ -68,6 +69,7 @@
     estado.items = estado.items.concat(nuevos);
     estado.activo = nuevos[0].id;
     pintar();
+    if (F2M.movil.esMovil()) F2M.movil.ir("resultado");
     procesarCola();
   }
 
@@ -87,6 +89,13 @@
     // Detalle técnico solo en la consola (nunca contenido del documento)
     if (window.console) console.warn("File2MD · error técnico:", e && e.name, m.slice(0, 200));
     return MENSAJE_GENERICO;
+  }
+
+  // Markdown final: limpieza + cabecera + datos del documento que haya escrito el usuario
+  function finalizarItem(item, resultado, opciones) {
+    const md = C.finalizar(resultado, item.nombre, opciones);
+    const datos = item.datosDoc || {};
+    return Object.values(datos).some(v => String(v || "").trim()) ? A.conCabecera(md, datos) : md;
   }
 
   async function obtenerResultado(item, opciones, ctx) {
@@ -111,7 +120,7 @@
       if (cancelado) throw Object.assign(new Error("Conversión cancelada."), { name: "Cancelado" });
       Object.assign(item, {
         resultado, avisos: resultado.avisos, estado: "hecho", editado: false, guardado: false,
-        markdown: C.finalizar(resultado, item.nombre, opciones), opcionesUsadas: opciones
+        markdown: finalizarItem(item, resultado, opciones), opcionesUsadas: opciones
       });
     } catch (e) {
       Object.assign(item, { estado: "error", error: e && e.name === "Cancelado" ? "Conversión cancelada." : mensajeError(e) });
@@ -133,9 +142,10 @@
 
   // ---------- Selección y lista ----------
   function seleccionar(id) {
+    aplicarDatosPendientes();
     estado.activo = id;
     pintar();
-    if (window.matchMedia("(max-width: 820px)").matches) document.querySelector(".panel-resultado").scrollIntoView({ behavior: "smooth", block: "start" });
+    if (F2M.movil.esMovil()) F2M.movil.ir("resultado");
   }
 
   function quitar(id) {
@@ -143,6 +153,7 @@
     if (!item) return;
     if (item.estado === "procesando" && estado.cancelar) estado.cancelar();
     const indice = estado.items.indexOf(item);
+    F2M.vistas.liberar(id);
     estado.items = estado.items.filter(i => i.id !== id);
     if (estado.activo === id) {
       const vecino = estado.items[Math.min(indice, estado.items.length - 1)];
@@ -163,6 +174,7 @@
     if (hayTrabajoSinGuardar() && !window.confirm("Hay documentos convertidos que no has descargado ni copiado. ¿Vaciar la lista de todos modos?")) return;
     if (estado.cancelar) estado.cancelar();
     estado.items = [];
+    if (F2M.original) F2M.original.liberarTodo();
     estado.activo = null;
     pintar();
   }
@@ -170,7 +182,7 @@
   // ---------- Opciones ----------
   function aplicarLimpieza() {
     for (const it of estado.items) {
-      if (it.estado === "hecho" && !it.editado) it.markdown = C.finalizar(it.resultado, it.nombre, estado.opciones);
+      if (it.estado === "hecho" && !it.editado) it.markdown = finalizarItem(it, it.resultado, estado.opciones);
     }
   }
 
@@ -205,14 +217,17 @@
     const item = activo();
     if (!item || item.estado !== "hecho") return;
     Object.assign(item, { markdown: $("editor").value, editado: true, guardado: false });
+    F2M.panelClaude.olvidarRelleno();          // si se edita la cabecera a mano, los campos se releen
     clearTimeout(temporizadorEditor);
     temporizadorEditor = setTimeout(() => { pintarPanelClaude(item); I.lista(estado, manejadores); }, 350);
   }
 
   // Salta a un título: calcula las líneas visuales (el cuadro parte las líneas largas)
   function irATitulo(pos) {
-    if (estado.vista !== "md") cambiarVista("md");
+    const item = activo();
+    if (item && !F2M.vistas.paneles(estado, item).includes("editor-marco")) cambiarVista("md");
     const editor = $("editor");
+    if (item) F2M.vistas.irAPaginaDeTitulo(item, editor.value.slice(pos).split("\n")[0].replace(/^#+\s+/, ""), pos);
     const estilo = getComputedStyle(editor);
     const alto = parseFloat(estilo.lineHeight) || 22;
     const anchoCaracter = (parseFloat(estilo.fontSize) || 13.5) * 0.6;
@@ -415,11 +430,16 @@
     $("editor").addEventListener("input", alEditar);
     $("tab-md").addEventListener("click", () => cambiarVista("md"));
     $("tab-vista").addEventListener("click", () => cambiarVista("vista"));
+    $("tab-original").addEventListener("click", () => cambiarVista("original"));
+    $("btn-alapar").addEventListener("click", () => { estado.aLaPar = !estado.aLaPar; pintar(); });
+    window.matchMedia(F2M.vistas.ANCHO_A_LA_PAR).addEventListener("change", pintar);
     document.querySelector(".pestanas").addEventListener("keydown", e => {
       if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-      const vista = estado.vista === "md" ? "vista" : "md";
+      const visibles = [["tab-md", "md"], ["tab-vista", "vista"], ["tab-original", "original"]].filter(([id]) => !$(id).hidden);
+      const actual = Math.max(0, visibles.findIndex(([id]) => $(id).getAttribute("aria-selected") === "true"));
+      const [id, vista] = visibles[(actual + (e.key === "ArrowRight" ? 1 : visibles.length - 1)) % visibles.length];
       cambiarVista(vista);
-      $(vista === "md" ? "tab-md" : "tab-vista").focus();
+      $(id).focus();
     });
     $("btn-copiar").addEventListener("click", copiar);
     $("btn-descargar").addEventListener("click", descargar);
@@ -432,7 +452,71 @@
     window.addEventListener("beforeunload", e => { if (hayTrabajoSinGuardar()) { e.preventDefault(); e.returnValue = ""; } });
   }
 
+  // ---------- v1.1: herramientas, datos del documento, portada y «Compartir» ----------
+  function iniciarHerramientas() {
+    $("btn-instruccion").addEventListener("click", async () => {
+      const item = activo();
+      if (!item) return;
+      const ok = await A.copiar(F2M.calidad.instruccionClaude(item.nombre));
+      I.avisar(ok ? "Instrucción copiada: abre Claude, adjunta el documento original y pégala." : "No se ha podido copiar la instrucción.");
+    });
+    $("btn-dividir").addEventListener("click", () => {
+      const item = activo();
+      const partes = item ? A.dividir(item.markdown, item.nombre) : [];
+      if (partes.length < 2) return;
+      const base = F2M.utilidades.nombreSeguro(F2M.utilidades.nombreBase(item.nombre));
+      A.descargar(`${base}_capitulos.zip`, new Blob([F2M.utilidades.crearZip(partes)], { type: "application/zip" }));
+      marcarGuardado([item]);
+      I.avisar(`${partes.length} capítulos descargados en un .zip`);
+    });
+  }
+
+  // Solo se aplican los campos que el usuario ha tocado, y al documento en el que los escribió
+  let temporizadorDatos = null;
+  let datosPendientes = null;          // { item, campos }
+
+  function aplicarDatosPendientes() {
+    clearTimeout(temporizadorDatos);
+    if (!datosPendientes) return;
+    const { item, campos } = datosPendientes;
+    datosPendientes = null;
+    if (campos.servicio && campos.servicio.trim()) estado.ultimoServicio = campos.servicio.trim();
+    Object.assign(item, { datosDoc: Object.assign({}, item.datosDoc, campos), markdown: A.conCabecera(item.markdown, campos), guardado: false });
+    pintar();
+  }
+
+  function alCambiarDatos(e) {
+    const item = activo();
+    if (!item || item.estado !== "hecho") return;
+    const clave = Object.keys(F2M.panelClaude.CAMPOS).find(k => F2M.panelClaude.CAMPOS[k] === e.target.id);
+    if (datosPendientes && datosPendientes.item !== item) aplicarDatosPendientes();
+    datosPendientes = datosPendientes || { item, campos: {} };
+    datosPendientes.campos[clave] = e.target.value;
+    clearTimeout(temporizadorDatos);
+    temporizadorDatos = setTimeout(aplicarDatosPendientes, 400);
+  }
+
+  function iniciarDatosDocumento() {
+    for (const id of Object.values(F2M.panelClaude.CAMPOS)) $(id).addEventListener("input", alCambiarDatos);
+  }
+
+  async function recibirCompartidos() {
+    const r = await F2M.compartido.recoger();
+    if (!r) return;
+    if (r.error) return I.avisar("No se ha podido recibir el archivo compartido. Ábrelo desde «Elegir archivos».");
+    if (!r.archivos.length && !r.texto.trim()) return I.avisar("No ha llegado ningún archivo válido (vacío o de más de 150 MB).");
+    if (F2M.portada.estaVisible()) { F2M.portada.ocultar(); F2M.datos.guardarPortadaVista(); }
+    if (r.archivos.length) anadirArchivos(r.archivos);
+    else if (r.texto.trim()) anadirPegado({ html: "", texto: r.texto }, "texto-compartido");
+  }
+
   function iniciar() {
+    F2M.movil.iniciar();
+    F2M.vistas.iniciar(activo);
+    F2M.portada.iniciar({ alEmpezar: () => $("zona").focus(), alVerEjemplo: cargarEjemplo });
+    $("btn-portada").addEventListener("click", () => F2M.portada.mostrar());
+    iniciarHerramientas();
+    iniciarDatosDocumento();
     iniciarOpciones();
     iniciarEventos();
     iniciarArrastre();
@@ -444,6 +528,7 @@
     iniciarImpresion();
     V.iniciar();
     pintar();
+    recibirCompartidos();
   }
 
   F2M.app = { hayTrabajoSinGuardar, anadirArchivos, anadirPegado, estado };
