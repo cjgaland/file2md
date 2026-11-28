@@ -85,7 +85,7 @@
           '<button type="button" class="boton portada-boton" data-portada="empezar">Empezar</button>' +
           '<button type="button" class="boton boton-secundario portada-boton" data-portada="ejemplo">Ver un ejemplo</button>' +
         '</div>' +
-        '<p class="portada-firma">Creada por Carlos J. Galán Doval · v1.1</p>' +
+        '<p class="portada-firma">Creada por Carlos J. Galán Doval</p>' +
       '</div>' +
       '<div class="portada-arte">' + ILUSTRACION + '</div>' +
     '</div>';
@@ -100,8 +100,16 @@
     return Array.from(capa.querySelectorAll("button, a[href]")).filter(el => !el.disabled);
   }
 
+  // La versión se toma de version.js para que la portada nunca se quede atrasada
+  function ponerVersion() {
+    const firma = capa && capa.querySelector(".portada-firma");
+    const v = F2M.version && F2M.version.VERSION;
+    if (firma && v) firma.textContent = `Creada por Carlos J. Galán Doval · v${v}`;
+  }
+
   function mostrar() {
     if (!capa || estaVisible()) return;
+    ponerVersion();
     anterior = document.activeElement;
     capa.hidden = false;
     capa.scrollTop = 0;

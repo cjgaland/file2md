@@ -1,5 +1,10 @@
 # Historial de versiones de File2MD
 
+## v1.2.1 · 28/11/2026
+
+- Corregido: la portada mostraba una versión antigua escrita a mano; ahora toma la versión real de la app.
+- Corregido (iPhone/iPad con la app instalada en la pantalla de inicio): «Descargar manual» abría el PDF en la propia app sin forma de volver. Ahora el manual se abre en una ventana aparte con botón «OK», y las descargas de .md y .zip usan el menú «Compartir» (Guardar en Archivos).
+
 ## v1.2.0 · 28/11/2026
 
 - **Anonimizar datos personales** (panel «Para Claude»), en el propio dispositivo y sin guardar nada:

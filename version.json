@@ -1,9 +1,10 @@
 {
-  "version": "1.2.0",
+  "version": "1.2.1",
   "fecha": "2026-11-28",
   "novedades": [
+    "Corregido: la portada muestra la versión actual",
+    "iPhone (app instalada): el manual y las descargas ya no dejan atrapado",
     "Anonimizar datos personales con revisión de cada dato y marcas como [PACIENTE 1]",
-    "Marcas coherentes en todos los documentos de la sesión, deshacer y aviso de restos",
-    "Pregunta antes de copiar o descargar un documento con datos de pacientes sin revisar"
+    "Marcas coherentes en todos los documentos de la sesión, deshacer y aviso de restos"
   ]
 }

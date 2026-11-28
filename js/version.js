@@ -14,9 +14,11 @@
 
   const F2M = (raiz.F2M = raiz.F2M || {});
 
-  const VERSION = "1.2.0";
+  const VERSION = "1.2.1";
   const FECHA = "28/11/2026";
   const NOVEDADES = [
+    "Corregido: la portada muestra siempre la versión actual de la app.",
+    "Corregido (iPhone con la app instalada): el manual se abre en una ventana aparte y las descargas usan «Compartir → Guardar en Archivos», sin quedarse atrapado.",
     "Anonimizar datos personales: propone nombres (con su papel: paciente, familiar, profesional), DNI, NUHSA, nº de historia y de episodio, CSV, teléfonos, domicilios y fechas de nacimiento.",
     "Revisas cada dato en un cuadro antes de aplicarlo y puedes añadir lo que falte; se sustituyen por marcas como [PACIENTE 1] o [DNI], iguales en todos los documentos de la sesión.",
     "Deshacer, aviso si quedan datos tras editar y pregunta antes de copiar o descargar un documento con datos de pacientes sin revisar.",

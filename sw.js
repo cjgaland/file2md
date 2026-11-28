@@ -11,7 +11,7 @@
 // ============================================================
 "use strict";
 
-const VERSION = "1.2.0";
+const VERSION = "1.2.1";
 const CACHE = "file2md-v" + VERSION;
 const CACHE_RECURSOS = "file2md-recursos-pdfjs6.5.438-tesseract7.0.0";
 const CACHE_COMPARTIDOS = "file2md-compartidos";        // tránsito de «Compartir»: se borra al leerlo

@@ -31,8 +31,25 @@
     }
   }
 
+  // iPhone/iPad con la app instalada en la pantalla de inicio: allí una descarga abre el archivo
+  // en la propia ventana, sin botón para volver. Se usa el menú «Compartir» (Guardar en Archivos).
+  function esAppInstaladaIOS() {
+    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const instalada = navigator.standalone === true || (!!window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+    return ios && instalada;
+  }
+
+  function compartirComoArchivo(nombre, blob) {
+    const tipo = /^text\//.test(blob.type) ? "text/plain" : blob.type || "application/octet-stream";
+    const archivo = new File([blob], nombre, { type: tipo });
+    if (!(navigator.canShare && navigator.canShare({ files: [archivo] }))) return false;
+    navigator.share({ files: [archivo], title: nombre }).catch(() => {});
+    return true;
+  }
+
   function descargar(nombre, contenido, tipo) {
     const blob = contenido instanceof Blob ? contenido : new Blob([contenido], { type: tipo || "text/markdown;charset=utf-8" });
+    if (esAppInstaladaIOS() && compartirComoArchivo(nombre, blob)) return;
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -185,5 +202,5 @@
     });
   }
 
-  F2M.acciones = { nombreMd, copiar, descargar, puedeCompartir, compartir, unir, zip, conCabecera, dividir };
+  F2M.acciones = { nombreMd, copiar, descargar, esAppInstaladaIOS, puedeCompartir, compartir, unir, zip, conCabecera, dividir };
 })(typeof globalThis !== "undefined" ? globalThis : this);
