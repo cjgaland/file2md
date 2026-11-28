@@ -11,7 +11,7 @@
 // ============================================================
 "use strict";
 
-const VERSION = "1.1.0";
+const VERSION = "1.2.0";
 const CACHE = "file2md-v" + VERSION;
 const CACHE_RECURSOS = "file2md-recursos-pdfjs6.5.438-tesseract7.0.0";
 const CACHE_COMPARTIDOS = "file2md-compartidos";        // tránsito de «Compartir»: se borra al leerlo
@@ -20,10 +20,12 @@ const NUCLEO = [
   "./",
   "index.html",
   "manifest.webmanifest",
-  "css/estilos.css", "css/editor.css", "css/original.css", "css/portada.css",
+  "css/estilos.css", "css/editor.css", "css/original.css", "css/portada.css", "css/anonimizar.css",
   "js/tema.js", "js/config.js", "js/datos.js", "js/vista-previa.js", "js/acciones.js",
   "js/version.js", "js/interfaz.js", "js/app.js", "js/resaltado.js", "js/original.js", "js/calidad.js",
   "js/portada.js", "js/compartido.js", "js/panel-claude.js", "js/vistas.js", "js/movil.js",
+  "js/anonimizar-nombres.js", "js/anonimizar-reglas.js", "js/anonimizar-tablas.js", "js/anonimizar-detector.js", "js/anonimizar-marcas.js",
+  "js/anonimizar-revision.js", "js/anonimizar-panel.js",
   "js/conversores/utilidades.js", "js/conversores/html.js", "js/conversores/docx.js", "js/conversores/doc.js",
   "js/conversores/odt.js", "js/conversores/ods.js", "js/conversores/rtf.js", "js/conversores/pptx.js",
   "js/conversores/xlsx.js", "js/conversores/texto.js", "js/conversores/pdf-lineas.js", "js/conversores/pdf-bloques.js",

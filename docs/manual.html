@@ -76,7 +76,7 @@
   <img src="../img/iconos/icono.svg" alt="Icono de File2MD">
   <h1>File2MD</h1>
   <p class="sub">Documentos a Markdown para Claude</p>
-  <p><span class="etiqueta">Versión 1.1.0</span></p>
+  <p><span class="etiqueta">Versión 1.2.0</span></p>
   <p>28/11/2026</p>
   <p style="margin-top:2em"><strong>Manual de usuario</strong></p>
   <p>Autor: Carlos J. Galán Doval</p>
@@ -87,7 +87,7 @@
   <h2>Índice</h2>
   <ol>
     <li><a href="#que-es">Qué es File2MD y por qué Markdown</a></li>
-    <li><a href="#privacidad">Privacidad y datos personales</a></li>
+    <li><a href="#privacidad">Privacidad, datos personales y anonimización</a></li>
     <li><a href="#primeros-pasos">Primeros pasos: las tres columnas</a></li>
     <li><a href="#formatos">Formatos admitidos</a></li>
     <li><a href="#opciones">Opciones de conversión</a></li>
@@ -116,14 +116,48 @@
 </ul>
 <div class="caja ok"><p><span class="t">Ejemplo ficticio.</span> Una «Guía de actuación ante la sepsis» del Hospital Comarcal de la Sierra Sur (centro inventado) de 12 páginas en PDF costaría entre 18.000 y 36.000 tokens. Convertida con File2MD, el panel «Para Claude» te mostrará la cifra real estimada y el ahorro aproximado.</p></div>
 
-<h2 id="privacidad">2. Privacidad y datos personales</h2>
+<h2 id="privacidad">2. Privacidad, datos personales y anonimización</h2>
 <ul>
   <li><strong>Todo se procesa en tu dispositivo.</strong> Los documentos no se suben a ningún servidor.</li>
   <li><strong>No se guardan documentos.</strong> Viven solo en la memoria de la pestaña y desaparecen al cerrarla o recargarla.</li>
   <li><strong>Solo se recuerdan</strong> tus opciones de conversión y el tema (claro u oscuro), en tu propio navegador.</li>
 </ul>
-<div class="caja peligro"><p><span class="t">Aviso sobre datos personales.</span> File2MD no sube nada, pero el Markdown que generes sí lo vas a subir tú a Claude. Si el documento contiene datos de pacientes (nombre, NUHSA, DNI, nº de historia, fecha de nacimiento…), <strong>anonimízalo antes</strong>. Puedes usar el Anonimizador RGPD: <a href="https://cjgaland.github.io/anonimizador-rgpd-web/">https://cjgaland.github.io/anonimizador-rgpd-web/</a>.</p>
-<p>La aplicación te ayuda con un aviso automático cuando detecta patrones como DNI/NIE, NUHSA, «nº de historia» o «fecha de nacimiento», pero <strong>no es infalible</strong>: la responsabilidad de revisar es tuya.</p></div>
+<div class="caja peligro"><p><span class="t">Aviso sobre datos personales.</span> File2MD no sube nada, pero el Markdown que generes sí lo vas a subir tú a Claude. Si el documento contiene datos de pacientes, <strong>anonimízalo antes</strong> con <em>Anonimizar datos personales</em> y revisa el resultado. En uso profesional, consulta con el Delegado de Protección de Datos del SAS antes de subir a Claude documentos clínicos, aunque estén anonimizados.</p></div>
+
+<h3 id="anonimizar">Anonimizar datos personales</h3>
+<p>Al convertir un documento, File2MD busca datos personales y, si encuentra alguno, el panel «Para Claude» muestra un aviso con el recuento (por ejemplo, «2 personas, 1 DNI, 3 teléfonos») y el botón <strong>«Revisar y anonimizar»</strong>. También puedes abrirlo siempre desde <em>Herramientas → Anonimizar datos personales</em>, aunque no se haya encontrado nada.</p>
+<table>
+  <thead><tr><th>Qué busca</th><th>Cómo</th></tr></thead>
+  <tbody>
+    <tr><td>Personas</td><td>Nombres detrás de «Paciente:», «Nombre:», «Familiar:», «Fdo.:»…, de un tratamiento (D., Dña., Sr., Sra., Dr., Dra.), en celdas y columnas de tabla («Paciente», «Nombre»…) y nombres de pila frecuentes seguidos de un apellido. Cada persona recibe un papel: <strong>paciente</strong>, <strong>familiar</strong>, <strong>profesional</strong> u <strong>otra persona</strong>. Después, cada nombre se busca en todo el documento (también en mayúsculas, sin tildes o en el nombre del archivo), y también sus partes sueltas («María» de «María López Ruiz»).</td></tr>
+    <tr><td>Identificadores</td><td>DNI y NIE (sin etiqueta, solo si la letra de control cuadra, para no confundir cifras clínicas), NUHSA, tarjetas sanitarias de otras comunidades (CIP-SNS, TIS, TSI, CIC), nº de historia, nº de episodio, petición, muestra o expediente, <strong>código seguro de verificación (CSV)</strong> y enlaces de verificación de firma (con ellos se descarga el original), nº de la Seguridad Social, nº de colegiado, IBAN y tarjetas bancarias.</td></tr>
+    <tr><td>Contacto, domicilio y ubicación</td><td>Teléfonos, correos, domicilios (tras «Domicilio:» o con «C/», «Avda.»…), códigos postales, cama o habitación y matrículas.</td></tr>
+    <tr><td>Fechas</td><td>La <strong>fecha de nacimiento</strong> («Fecha de nacimiento», «Fecha nac.», «F.N.», «Nacimiento:», «nacida el»…), también donde vuelva a aparecer. Las demás fechas se proponen <strong>desmarcadas</strong>: en los protocolos suelen ser fechas de revisión, y en un informe sustituirlas haría perder la cronología.</td></tr>
+    <tr><td>Datos indirectos</td><td>Se proponen <strong>desmarcados</strong>, para que decidas tú: edad de 90 años o más (se sustituye por <code>[MÁS DE 89 AÑOS]</code>, que conserva el sentido clínico), localidad («natural de», «vive en»…), centros pequeños («Consultorio de», «C.S.») y profesión.</td></tr>
+  </tbody>
+</table>
+
+<h3>El cuadro de revisión</h3>
+<ol>
+  <li>Cada dato aparece con un trozo del texto que lo rodea, la marca que lo sustituirá y cuántas veces sale. Salen <strong>marcados</strong> (salvo las otras fechas).</li>
+  <li>Desmarca lo que no quieras cambiar. Cada grupo tiene una casilla para marcarlo o desmarcarlo entero y, en «Personas», otra para los <strong>profesionales</strong> (útil en protocolos, donde los autores no son pacientes).</li>
+  <li>¿Falta algo? Escríbelo en <strong>«Añadir algo más que ocultar»</strong>, elige qué es (paciente, familiar, profesional, otra persona u otro dato, como un lugar o un centro) y pulsa «Añadir»: se busca en todo el documento.</li>
+  <li>Pulsa <strong>«Anonimizar»</strong>. Hasta ese momento no cambia nada.</li>
+</ol>
+
+<h3>Las marcas</h3>
+<p>Los datos se sustituyen por marcas entre corchetes: <code>[PACIENTE 1]</code>, <code>[FAMILIAR 1]</code>, <code>[PROFESIONAL 2]</code>, <code>[DNI]</code>, <code>[NUHSA]</code>, <code>[NHC]</code>, <code>[Nº REFERENCIA]</code>, <code>[CSV]</code>, <code>[TELÉFONO 2]</code>, <code>[DIRECCIÓN]</code>, <code>[CAMA]</code>, <code>[FECHA NACIMIENTO]</code>… Las personas van siempre numeradas; lo demás, a partir del segundo dato distinto del mismo tipo. El <strong>mismo dato recibe la misma marca</strong> en todo el documento y en todos los documentos de la sesión: si los unes, Claude sabe quién es quién. Pero <strong>solo dentro de la sesión</strong>: el <code>[PACIENTE 1]</code> que subas otro día es otra persona, así que no mezcles en un mismo Proyecto documentos seudonimizados en días distintos sin distinguirlos. También se sustituyen en la cabecera, en «Datos del documento» y en el nombre del archivo que descargas (por ejemplo, <code>Informe_PACIENTE_1.md</code>).</p>
+<div class="caja ok"><p><span class="t">Ejemplo ficticio.</span> «Paciente: María López Ruiz · DNI: 12345678Z · Teléfono: 600 123 456» queda como «Paciente: [PACIENTE 1] · DNI: [DNI] · Teléfono: [TELÉFONO]», y «María refiere disnea» como «[PACIENTE 1] refiere disnea».</p></div>
+
+<h3>Deshacer, restos y aviso antes de copiar</h3>
+<ul>
+  <li>Tras anonimizar, el panel indica cuántas apariciones se han sustituido y ofrece <strong>«Deshacer»</strong>.</li>
+  <li>Si después editas el texto y aparecen datos nuevos, el panel avisa de que <strong>quedan posibles datos personales</strong>.</li>
+  <li>Si vas a copiar, descargar, compartir, unir o dividir un documento que aún tiene identificadores, teléfonos, correos, domicilios o nombres (salvo de profesionales) sin revisar, la app te lo pregunta antes. No vuelve a preguntar por ese mismo texto; si lo editas, sí.</li>
+  <li>Si vuelves a convertir el documento, se pierde la anonimización (la app te lo pregunta antes).</li>
+</ul>
+<div class="caja aviso"><p><span class="t">Seudonimización, no anonimización.</span> Lo que hace esta función es sustituir los identificadores por marcas: según el RGPD (art. 4.5 y considerando 26) el texto sigue siendo un dato personal de salud. Reduce el riesgo, no lo elimina. La detección es una ayuda: un nombre sin etiqueta ni tratamiento puede pasar desapercibido, y lo que no parece un dato (lugares, profesión, fechas de ingreso, diagnósticos poco frecuentes) también puede identificar a alguien. <strong>Lee siempre el texto entero antes de subirlo.</strong> Cambia el Markdown, no el archivo original (ojo con «Que lo transcriba Claude», que usa el original). En uso profesional, consulta al Delegado de Protección de Datos del SAS antes de subir documentos clínicos a servicios no corporativos. Las marcas solo viven en la memoria de la pestaña: al cerrarla, vaciar la lista o quitar el último documento se olvidan.</p></div>
+<p>Si necesitas conservar el formato del Word o PDF original, datos ficticios verosímiles o una tabla de correspondencia cifrada, usa el <a href="https://cjgaland.github.io/anonimizador-rgpd-web/">Anonimizador RGPD</a>.</p>
 
 <h2 id="primeros-pasos" class="nueva-pagina">3. Primeros pasos: las tres columnas</h2>
 <p>La primera vez que abres la app aparece una <strong>portada de bienvenida</strong> con dos botones: «Empezar» y «Ver un ejemplo». Puedes volver a verla cuando quieras pulsando el <strong>logotipo de la cabecera</strong>.</p>
@@ -233,7 +267,8 @@
 <h2 id="claude">10. El panel «Para Claude»: fiabilidad, tokens y datos</h2>
 <ul>
   <li><strong>Tokens estimados</strong> del Markdown: una cifra orientativa de cuánto ocupará en Claude. También muestra palabras, caracteres y tamaño del original.</li>
-  <li><strong>Avisos:</strong> incidencias de la conversión (por ejemplo, «maquetación a dos columnas detectada», «página escaneada», «texto obtenido por OCR: revisa cifras y dosis») y el aviso de <strong>posibles datos personales</strong>. Si todo va bien, verás «Conversión sin incidencias».</li>
+  <li><strong>Avisos:</strong> incidencias de la conversión (por ejemplo, «maquetación a dos columnas detectada», «página escaneada», «texto obtenido por OCR: revisa cifras y dosis»). Si todo va bien, verás «Conversión sin incidencias».</li>
+  <li><strong>Posibles datos personales:</strong> aviso con el recuento y el botón «Revisar y anonimizar»; tras aplicar, cuántas apariciones se han sustituido por marcas (seudonimización) y «Deshacer» (ver <a href="#anonimizar">Anonimizar datos personales</a>). En <em>Herramientas</em> está siempre el botón <strong>«Anonimizar datos personales»</strong>.</li>
   <li><strong>Estructura</strong> del documento y, con varios documentos cargados, el bloque <strong>«Todos los documentos»</strong>.</li>
 </ul>
 
@@ -273,7 +308,7 @@
 - Omite encabezados, pies y números de página repetidos.
 - Si algo es ilegible, escribe [ilegible] en lugar de suponerlo.
 - Devuelve solo el Markdown, sin comentarios antes ni después.</code></pre>
-<div class="caja aviso"><p><span class="t">Ojo con los datos personales.</span> Con este botón sí le das a Claude el documento original, no solo el Markdown. Si tiene datos de pacientes, anonimízalo antes.</p></div>
+<div class="caja aviso"><p><span class="t">Ojo con los datos personales.</span> Con este botón sí le das a Claude el documento original, no solo el Markdown, y «Anonimizar datos personales» no cambia el original. Si tiene datos de pacientes, no lo uses o sustituye antes los datos en el original (por ejemplo, con el Anonimizador RGPD).</p></div>
 
 <h3>Datos del documento</h3>
 <p>El desplegable <strong>«Datos del documento»</strong> permite indicar <strong>título</strong>, <strong>servicio o unidad</strong>, <strong>versión</strong> y <strong>vigente hasta</strong>. Se añaden a la <strong>cabecera YAML</strong> del .md, de modo que Claude sepa de qué servicio es el documento y si sigue vigente. Respetan lo que hayas editado a mano en el resto del texto. El <strong>servicio se recuerda durante la sesión</strong> y se rellena solo en los siguientes documentos que cargues (al cerrar la pestaña se olvida). Si vacías un campo, se borra de la cabecera.</p>
@@ -292,7 +327,7 @@
 </table>
 <h3>¿Por qué dividir por capítulos?</h3>
 <p>En un Proyecto de Claude, los archivos pequeños y temáticos se aprovechan mejor que uno enorme: Claude localiza la información con más precisión y, en una conversación, solo necesita cargar lo que viene al caso. Cada parte lleva el título del documento y su cabecera, así que se entiende por sí sola.</p>
-<p>Si intentas vaciar la lista, recargar o cerrar con documentos sin descargar ni copiar, la app te pedirá confirmación.</p>
+<p>Si intentas vaciar la lista, recargar o cerrar con documentos sin descargar ni copiar, la app te pedirá confirmación. Y si un documento aún tiene datos que parecen de pacientes sin revisar, antes de copiarlo, descargarlo, compartirlo, unirlo o dividirlo te ofrecerá «Revisar y anonimizar» o «Continuar sin anonimizar».</p>
 
 <h2 id="proyecto" class="nueva-pagina">12. Subir los .md a un Proyecto de Claude</h2>
 <ol>
@@ -371,7 +406,7 @@
 <div class="faq"><h3>10. ¿Qué hago con un .xls o .ppt antiguo?</h3><p>Ábrelo en Excel/PowerPoint y guárdalo como .xlsx/.pptx.</p></div>
 <div class="faq"><h3>11. ¿Puedo editar el Markdown antes de descargarlo?</h3><p>Sí, el cuadro central es editable. Lo que dejes ahí es lo que se descarga o copia.</p></div>
 <div class="faq"><h3>12. ¿Qué es la cabecera y debo quitarla?</h3><p>Es un bloque con título, origen y fecha. Recomendamos conservarla; si no la quieres, desactiva «Cabecera con título y origen».</p></div>
-<div class="faq"><h3>13. ¿Puedo usar File2MD con documentos con datos de pacientes?</h3><p>La conversión es local, pero al subir el resultado a Claude estás enviando esos datos. Anonimiza antes con el Anonimizador RGPD.</p></div>
+<div class="faq"><h3>13. ¿Puedo usar File2MD con documentos con datos de pacientes?</h3><p>La conversión es local, pero al subir el resultado a Claude envías lo que quede en el texto. Usa antes «Anonimizar datos personales», revisa el resultado y, en uso profesional, consulta con el Delegado de Protección de Datos.</p></div>
 <div class="faq"><h3>14. ¿Cómo sé que tengo la última versión?</h3><p>Pulsa «Comprobar actualizaciones» en el pie de la página. Si hay una nueva, verás el banner con «Actualizar».</p></div>
 <div class="faq"><h3>15. ¿Funciona con documentos en otros idiomas?</h3><p>Los documentos con texto se convierten en cualquier idioma. El OCR está preparado para español e inglés.</p></div>
 
@@ -379,13 +414,15 @@
 <div class="faq"><h3>17. ¿Cuándo uso «Que lo transcriba Claude»?</h3><p>Cuando la fiabilidad no es alta y el documento es importante: copias la instrucción, la pegas en Claude y le adjuntas el <strong>documento original</strong>. Claude lo transcribe él mismo a Markdown. Gasta más tokens que usar el Markdown de File2MD, así que resérvalo para los casos difíciles. Si el documento tiene datos de pacientes, anonimízalo antes.</p></div>
 <div class="faq"><h3>18. ¿Por qué dividir por capítulos?</h3><p>Porque en un Proyecto de Claude, varios archivos pequeños y temáticos (cada uno con su cabecera y su «parte N de M») se consultan mejor que un único archivo larguísimo, y las conversaciones gastan menos contexto.</p></div>
 <div class="faq"><h3>19. ¿Cómo comparto un PDF desde el móvil?</h3><p>En <strong>Android</strong>, con File2MD instalada: abre el PDF (en el correo, WhatsApp o Archivos), pulsa <em>Compartir</em> y elige <em>File2MD</em>; se convierte solo y no queda guardado. En <strong>iPhone</strong> no es posible: abre File2MD y pulsa la zona de carga para elegir el PDF desde «Archivos».</p></div>
+<div class="faq"><h3>20. ¿Por qué [PACIENTE 1] y no un nombre inventado?</h3><p>Las marcas dejan claro, a ti y a Claude, que ahí había un dato, y no se confunden con uno real. Si prefieres datos ficticios verosímiles, usa el Anonimizador RGPD.</p></div>
+<div class="faq"><h3>21. ¿Se guarda la relación entre las marcas y los datos reales?</h3><p>No. Solo vive en la memoria de la pestaña mientras trabajas, para que el mismo dato reciba la misma marca en todos tus documentos. Al cerrar la pestaña o vaciar la lista se olvida.</p></div>
 
 <h2 id="contacto">Contacto y sugerencias</h2>
 <p>¿Has encontrado un error o tienes una idea para mejorar File2MD? Usa el botón <strong>«Enviar sugerencias»</strong> del pie de la aplicación o escribe a <a href="mailto:cjgaland@gmail.com">cjgaland@gmail.com</a>.</p>
 <p>Si es un fallo con un documento concreto, cuéntame el formato y el mensaje que aparece, pero <strong>no adjuntes documentos con datos de pacientes</strong>.</p>
 
 <footer class="cierre">
-  File2MD v1.1.0 · 28/11/2026 · Creada por Carlos J. Galán Doval<br>
+  File2MD v1.2.0 · 28/11/2026 · Creada por Carlos J. Galán Doval<br>
   Usa pdf.js (Mozilla, Apache-2.0), mammoth.js (BSD-2), Turndown (MIT), marked (MIT) y Tesseract.js (Apache-2.0).
 </footer>
 

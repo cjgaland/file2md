@@ -8,12 +8,16 @@ Enlace previsto: <https://cjgaland.github.io/file2md/>
 
 Todo se procesa **en el navegador, en tu dispositivo**. Ningún documento se sube a internet ni se guarda: viven en la memoria de la pestaña. Solo se recuerdan las opciones de conversión y el tema (claro/oscuro) en `localStorage`.
 
-Si un documento contiene datos de pacientes, anonimízalo antes de subirlo a Claude, por ejemplo con el [Anonimizador RGPD](https://cjgaland.github.io/anonimizador-rgpd-web/).
+Si un documento contiene datos de pacientes, sustitúyelos antes de subirlo a Claude con **«Anonimizar datos personales»** (panel «Para Claude»): propone nombres, DNI, NUHSA, nº de historia y de episodio, CSV, teléfonos, domicilios, fechas de nacimiento…, los revisas uno a uno y se cambian por marcas como `[PACIENTE 1]`, sin salir del dispositivo. Es una **seudonimización** (reduce el riesgo, no lo elimina): lee siempre el texto entero y, en uso profesional, consulta al Delegado de Protección de Datos. Para conservar el formato del original, usa el [Anonimizador RGPD](https://cjgaland.github.io/anonimizador-rgpd-web/).
 
 ## Formatos
 
 PDF (también escaneados, con OCR), Word (.docx y .doc antiguo), Google Docs (pegando el texto o como .docx), ODT, ODS, RTF, PowerPoint (.pptx), Excel (.xlsx), HTML, TXT/MD, CSV/TSV, JSON/XML y fotos (JPG, PNG, WebP, BMP, GIF).
 No se admiten .xls, .ppt, Pages, Keynote, Numbers, EPUB, HEIC ni ZIP (la app indica qué hacer en cada caso).
+
+## Novedades de la v1.2.0
+
+- **Anonimizar datos personales**: detección (nombres con su papel, identificadores, contacto, fecha de nacimiento, CSV…), cuadro de revisión dato a dato, marcas coherentes en toda la sesión, deshacer y aviso antes de copiar o descargar con datos sin revisar. Todo en el dispositivo.
 
 ## Novedades de la v1.1.0
 
@@ -38,10 +42,12 @@ Manual completo: [docs/manual.html](docs/manual.html) · [docs/manual.pdf](docs/
 index.html          Interfaz
 css/estilos.css     Estilos («papel y tinta», tema claro/oscuro)
 css/portada.css     Estilos de la portada
+css/anonimizar.css  Estilos del cuadro «Revisar datos personales»
 js/                 Módulos F2M.* (app, interfaz, datos, acciones, versión...)
                     portada, resaltado (editor con colores), vistas y original (pestañas,
                     «A la par»), calidad (semáforo, tokens, instrucción), panel-claude,
                     movil (barra inferior) y compartido (recibir desde «Compartir»)
+                    anonimizar-* (detector, marcas, cuadro de revisión y panel)
 js/conversores/     Un conversor por formato + despachador (conversor.js)
 vendor/             Librerías de terceros incluidas (sin CDN)
 img/iconos/         Iconos y favicones

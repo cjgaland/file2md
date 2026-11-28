@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="css/editor.css">
   <link rel="stylesheet" href="css/original.css">
   <link rel="stylesheet" href="css/portada.css">
+  <link rel="stylesheet" href="css/anonimizar.css">
 </head>
 <body>
   <a class="saltar" href="#editor">Saltar al resultado</a>
@@ -176,11 +177,14 @@
           </dl>
         </div>
         <div id="semaforo" class="semaforo" hidden></div>
+        <div id="anon-estado" class="anon-estado" aria-live="polite" hidden></div>
         <div id="avisos" class="avisos" aria-live="polite"></div>
         <div class="bloque-claude herramientas" id="herramientas" hidden>
           <h3>Herramientas</h3>
+          <button type="button" class="boton boton-secundario" id="btn-anonimizar">Anonimizar datos personales</button>
+          <p class="herramienta-ayuda">Sustituye nombres, DNI, NUHSA, teléfonos… por marcas como [PACIENTE 1] (seudonimización). Revisas cada dato antes; todo ocurre en este dispositivo. Cambia el Markdown, no el archivo original.</p>
           <button type="button" class="boton boton-secundario" id="btn-instruccion">Que lo transcriba Claude</button>
-          <p class="herramienta-ayuda">Copia una instrucción para pegarla en Claude junto al documento original. Úsala cuando la fiabilidad no sea alta.</p>
+          <p class="herramienta-ayuda">Copia una instrucción para pegarla en Claude junto al documento original. Úsala cuando la fiabilidad no sea alta. Ojo: el original lleva los datos personales sin sustituir.</p>
           <button type="button" class="boton boton-secundario" id="btn-dividir" hidden>Dividir por capítulos (.zip)</button>
           <p class="herramienta-ayuda" id="dividir-ayuda" hidden></p>
         </div>
@@ -206,7 +210,7 @@
             <button type="button" class="boton boton-secundario" id="btn-unir">Unir en un solo .md</button>
           </div>
         </div>
-        <p class="consejo"><strong>Consejo:</strong> en tu Proyecto de Claude, sube los .md a «Conocimiento del proyecto». Si el documento tiene datos de pacientes, <a id="enlace-anonimizar" target="_blank" rel="noopener noreferrer">anonimízalo antes</a>.</p>
+        <p class="consejo"><strong>Consejo:</strong> en tu Proyecto de Claude, sube los .md a «Conocimiento del proyecto». Si el documento tiene datos de pacientes, usa antes «Anonimizar datos personales»; para conservar el formato del Word o PDF original, el <a id="enlace-anonimizar" target="_blank" rel="noopener noreferrer">Anonimizador RGPD</a>.</p>
       </div>
     </aside>
   </main>
@@ -261,7 +265,7 @@
         <section>
           <h3>Privacidad</h3>
           <p>La conversión se hace <strong>en este dispositivo</strong>. Los documentos no se suben a ningún servidor ni se guardan: al cerrar la página desaparecen. Solo se recuerdan tus opciones y el tema.</p>
-          <p>Antes de subir a Claude un documento con datos de pacientes, <strong>anonimízalo</strong> (nombre, NUHSA, DNI, nº de historia, fechas…). Puedes usar el <a id="info-anonimizador" target="_blank" rel="noopener noreferrer">Anonimizador RGPD</a>.</p>
+          <p>Antes de subir a Claude un documento con datos de pacientes, <strong>anonimízalo</strong> con <em>Anonimizar datos personales</em> (panel «Para Claude»): propone nombres, DNI, NUHSA, nº de historia, teléfonos, domicilios, fechas de nacimiento y otros identificadores; tú revisas cada uno y se sustituyen por marcas como [PACIENTE 1], sin salir del dispositivo. Es una seudonimización: reduce el riesgo, no lo elimina. Lee el texto entero y revisa los datos indirectos (lugares, profesión, diagnósticos raros). En uso profesional, consulta al Delegado de Protección de Datos antes de subir documentos clínicos. Para conservar el formato del original, usa el <a id="info-anonimizador" target="_blank" rel="noopener noreferrer">Anonimizador RGPD</a>.</p>
           <h3>Instalar como app</h3>
           <details><summary>iPhone o iPad (Safari)</summary><p>Botón <em>Compartir</em> → <em>Añadir a pantalla de inicio</em>.</p></details>
           <details><summary>Android (Chrome)</summary><p>Menú ⋮ → <em>Instalar aplicación</em> (o <em>Añadir a pantalla de inicio</em>).</p></details>
@@ -284,6 +288,55 @@
           <h3>Créditos</h3>
           <p class="info-creditos">Creada por <strong>Carlos J. Galán Doval</strong>. Usa pdf.js (Mozilla, Apache 2.0), mammoth.js (BSD-2), Turndown (MIT), marked (MIT) y Tesseract.js (Apache 2.0).</p>
         </section>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Revisar datos personales (anonimizar) -->
+  <dialog id="dlg-anon" class="dialogo dialogo-grande dialogo-anon" aria-labelledby="anon-titulo" aria-describedby="anon-ayuda">
+    <div class="dialogo-marco anon-marco">
+      <div class="dialogo-cabecera">
+        <h2 id="anon-titulo">Revisar datos personales</h2>
+        <button type="button" class="boton-icono" id="anon-cerrar" aria-label="Cerrar sin cambiar nada">×</button>
+      </div>
+      <p class="dialogo-ayuda" id="anon-ayuda">Marca lo que quieres sustituir en <strong id="anon-doc"></strong>. Nada cambia hasta que pulses «Anonimizar».</p>
+      <div class="anon-rejilla">
+        <div class="anon-lista" id="anon-lista" role="group" aria-label="Datos encontrados"></div>
+        <div class="anon-lado">
+          <form class="anon-anadir" id="anon-anadir" novalidate>
+            <label class="campo" for="anon-termino">Añadir algo más que ocultar</label>
+            <input type="text" id="anon-termino" maxlength="100" autocomplete="off" spellcheck="false" placeholder="Un nombre, un lugar, un centro…">
+            <div class="anon-anadir-fila">
+              <select id="anon-rol" aria-label="Qué es lo que añades">
+                <option value="PACIENTE">Paciente</option>
+                <option value="FAMILIAR">Familiar</option>
+                <option value="PROFESIONAL">Profesional</option>
+                <option value="PERSONA">Otra persona</option>
+                <option value="OTRO">Otro dato (lugar, centro…)</option>
+              </select>
+              <button type="submit" class="boton boton-secundario boton-pequeno">Añadir</button>
+            </div>
+            <p class="anon-error" id="anon-error" role="alert"></p>
+          </form>
+          <p class="aviso anon-nota">Esto es seudonimización, no anonimización: el texto sigue siendo dato de salud protegido. La detección no lo encuentra todo: lee el texto entero y revisa los datos indirectos (lugares, profesión, fechas, diagnósticos poco frecuentes). Las marcas solo son coherentes en esta sesión: el [PACIENTE 1] de otro día es otra persona. En uso profesional, consulta al Delegado de Protección de Datos antes de subir documentos clínicos a servicios no corporativos.</p>
+          <p class="anon-resumen" id="anon-resumen" role="status"></p>
+          <div class="dialogo-botones anon-botones">
+            <button type="button" class="boton boton-secundario" id="anon-cancelar">Cancelar</button>
+            <button type="button" class="boton" id="anon-aplicar">Anonimizar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Aviso antes de copiar, descargar o compartir con datos de pacientes -->
+  <dialog id="dlg-aviso-datos" class="dialogo" aria-labelledby="aviso-datos-titulo" aria-describedby="aviso-datos-texto">
+    <div class="dialogo-marco">
+      <h2 id="aviso-datos-titulo">Parece que hay datos personales</h2>
+      <p class="dialogo-ayuda" id="aviso-datos-texto"></p>
+      <div class="dialogo-botones">
+        <button type="button" class="boton boton-secundario" id="aviso-datos-seguir">Continuar sin anonimizar</button>
+        <button type="button" class="boton" id="aviso-datos-revisar">Revisar y anonimizar</button>
       </div>
     </div>
   </dialog>
@@ -337,6 +390,13 @@
   <script src="js/version.js"></script>
   <script src="js/interfaz.js"></script>
   <script src="js/panel-claude.js"></script>
+  <script src="js/anonimizar-nombres.js"></script>
+  <script src="js/anonimizar-reglas.js"></script>
+  <script src="js/anonimizar-tablas.js"></script>
+  <script src="js/anonimizar-detector.js"></script>
+  <script src="js/anonimizar-marcas.js"></script>
+  <script src="js/anonimizar-revision.js"></script>
+  <script src="js/anonimizar-panel.js"></script>
   <script src="js/vistas.js"></script>
   <script src="js/movil.js"></script>
   <script src="js/app.js"></script>

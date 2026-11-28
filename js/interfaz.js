@@ -169,27 +169,10 @@
     F2M.panelClaude.pintar(item, tokens);
   }
 
-  // Aviso preventivo: patrones típicos de datos personales de pacientes
-  const PATRONES_PERSONALES = [
-    ["DNI o NIE", /\b(?:[XYZ][ -]?\d{7}|\d{8})[ -]?[A-HJ-NP-TV-Z]\b/],
-    ["NUHSA", /\bAN\d{10}\b/i],
-    ["nº de historia", /\b(?:NHC|n[º°o]\.?\s*(?:de\s+)?historia)\b/i],
-    ["fecha de nacimiento", /\bfecha\s+de\s+nacimiento\b|\bf\.\s?nac\b/i]
-  ];
-
-  function datosPersonales(md) {
-    return PATRONES_PERSONALES.filter(([, re]) => re.test(md)).map(([nombre]) => nombre);
-  }
-
+  // Avisos de la conversión (los datos personales los avisa anonimizar-panel.js)
   function avisos(item) {
-    const caja = $("avisos");
-    const hijos = [];
-    if (item && item.estado === "hecho") {
-      const encontrados = datosPersonales(item.markdown);
-      if (encontrados.length) hijos.push(crear("p", "aviso", `Posibles datos personales (${encontrados.join(", ")}). Si son de pacientes, anonimiza el documento antes de subirlo a Claude.`));
-      for (const a of item.avisos || []) hijos.push(crear("p", "aviso", a));
-    }
-    caja.replaceChildren(...hijos);
+    const hijos = item && item.estado === "hecho" ? (item.avisos || []).map(a => crear("p", "aviso", a)) : [];
+    $("avisos").replaceChildren(...hijos);
   }
 
   function estructura(item, alPulsar) {
@@ -227,5 +210,5 @@
     temporizador = setTimeout(() => el.classList.remove("visible"), 2800);
   }
 
-  F2M.interfaz = { lista, progreso, resultado, pestanas, estadisticas, avisos, estructura, lote, avisar, tamano, datosPersonales };
+  F2M.interfaz = { lista, progreso, resultado, pestanas, estadisticas, avisos, estructura, lote, avisar, tamano };
 })(typeof globalThis !== "undefined" ? globalThis : this);

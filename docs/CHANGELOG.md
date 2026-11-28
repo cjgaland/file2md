@@ -1,5 +1,19 @@
 # Historial de versiones de File2MD
 
+## v1.2.0 · 28/11/2026
+
+- **Anonimizar datos personales** (panel «Para Claude»), en el propio dispositivo y sin guardar nada:
+  - Detecta nombres con su papel (paciente, familiar, profesional u otra persona) por etiqueta («Paciente:», «Fdo.:»…), tratamiento (Dña., Dr.…), tablas y columnas, y nombres de pila frecuentes seguidos de apellido; después busca cada nombre en todo el documento (mayúsculas, sin tildes, nombre del archivo) y sus partes sueltas.
+  - Detecta DNI y NIE (sin etiqueta, solo con letra de control válida), NUHSA, tarjetas sanitarias (CIP-SNS, TIS, TSI, CIC), nº de historia, nº de episodio, petición o expediente, código seguro de verificación (CSV) y enlaces de verificación de firma, nº de la Seguridad Social, nº de colegiado, IBAN, tarjetas (con control Luhn), teléfonos, correos, domicilios, códigos postales, cama o habitación, matrículas y la fecha de nacimiento (con sus variantes «Fecha nac.», «F.N.», «Nacimiento:»…). Las demás fechas se proponen desmarcadas.
+  - Datos indirectos, propuestos desmarcados: edad de 90 años o más (como [MÁS DE 89 AÑOS]), localidad, centros pequeños y profesión.
+  - No confunde con datos personales las dosis y cifras clínicas («25000 Unidades», «15000000 c/ml»), los hospitales con nombre de persona («Hospital Reina Sofía», «Cruz Roja») ni las partes de un nombre que son palabras comunes («Dolores abdominales»).
+  - Cuadro de revisión con casilla por dato, contexto, marca y número de apariciones; casillas por grupo y para los profesionales; «Añadir algo más que ocultar».
+  - Marcas coherentes ([PACIENTE 1], [DNI], [TELÉFONO 2]…) en todo el documento y en todos los de la sesión; también en la cabecera, en «Datos del documento» y en el nombre del archivo.
+  - Deshacer, aviso si quedan datos tras editar y pregunta antes de copiar, descargar, compartir, unir o dividir un documento con identificadores, datos de contacto o nombres (salvo de profesionales) sin revisar.
+  - Textos claros: es una seudonimización (el texto sigue siendo dato de salud), las marcas solo son coherentes dentro de la sesión y, en uso profesional, hay que consultar al Delegado de Protección de Datos.
+- Detector adaptado del Anonimizador RGPD (mismo autor), sin expresiones que fallen en Safari antiguos.
+- Revisado con tres revisiones independientes (código, seguridad y protección de datos sanitarios). Manual actualizado (HTML y PDF) y 33 pruebas nuevas.
+
 ## v1.1.0 · 28/11/2026
 
 - Portada de bienvenida: sale la primera vez y vuelve al pulsar el logotipo de la cabecera.

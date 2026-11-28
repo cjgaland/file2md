@@ -14,6 +14,11 @@ PWA personal (HTML + CSS + JS puro, sin frameworks ni compilación) que conviert
 - `acciones.js`: `conCabecera` (campos de «Datos del documento» en el YAML sin tocar el cuerpo editado) y `dividir` (un .md por apartado con «parte N de M»).
 - «Compartir» en Android: `share_target` del manifiesto → `sw.js` (`recibirCompartido`) guarda los archivos un instante en la caché `file2md-compartidos` y redirige a `?compartido=1`; `compartido.js` los lee y **borra la caché en el acto**. No funciona en iOS.
 
+## Anonimización (v1.2)
+- `anonimizar-nombres.js` (listas de nombres, apellidos, lugares y palabras de parada), `anonimizar-reglas.js` (patrones con grupos «borde · etiqueta · dato», **sin lookbehind**; etiquetas de tabla/línea), `anonimizar-detector.js` (fases y propagación de nombres; devuelve tramos con clave) y `anonimizar-marcas.js` (agrupar, marcas `[PACIENTE 1]`/`[DNI]`, aplicar, restos): lógica pura, probada en `tests/anonimizar.test.js`.
+- `anonimizar-revision.js` (cuadro `#dlg-anon`) y `anonimizar-panel.js` (estado por documento en `WeakMap`, deshacer, diccionario de marcas de la sesión, aviso `#dlg-aviso-datos` antes de copiar/descargar vía `antesDeEnviar`).
+- Anonimizar marca el documento como `editado` (así `aplicarLimpieza` no reintroduce los datos). Nada de esto se guarda en el navegador.
+
 ## Convenciones
 - Comentarios, textos y commits en español.
 - Archivos de menos de 400 líneas y funciones de menos de 50.

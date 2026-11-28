@@ -33,6 +33,7 @@
 
   function pintarPanelClaude(item) {
     I.estadisticas(item);
+    F2M.anonPanel.pintarEstado(item);
     I.avisos(item);
     I.estructura(item, irATitulo);
     I.lote(estado);
@@ -155,6 +156,7 @@
     const indice = estado.items.indexOf(item);
     F2M.vistas.liberar(id);
     estado.items = estado.items.filter(i => i.id !== id);
+    if (!estado.items.length) F2M.anonPanel.olvidar();     // sin documentos, las marcas de la sesión sobran
     if (estado.activo === id) {
       const vecino = estado.items[Math.min(indice, estado.items.length - 1)];
       estado.activo = vecino ? vecino.id : null;
@@ -174,6 +176,7 @@
     if (hayTrabajoSinGuardar() && !window.confirm("Hay documentos convertidos que no has descargado ni copiado. ¿Vaciar la lista de todos modos?")) return;
     if (estado.cancelar) estado.cancelar();
     estado.items = [];
+    F2M.anonPanel.olvidar();                  // las marcas de la sesión también se olvidan
     if (F2M.original) F2M.original.liberarTodo();
     estado.activo = null;
     pintar();
@@ -205,7 +208,7 @@
   function reconvertir() {
     const item = activo();
     if (!item || item.pegado) return;
-    if (item.editado && !window.confirm("Has corregido este documento a mano. Si lo vuelves a convertir, se perderán tus cambios. ¿Continuar?")) return;
+    if (item.editado && !window.confirm("Has corregido o anonimizado este documento. Si lo vuelves a convertir, se perderán esos cambios. ¿Continuar?")) return;
     Object.assign(item, { estado: "cola", progreso: 0 });
     pintar();
     procesarCola();
@@ -248,17 +251,20 @@
     for (const it of items) it.guardado = true;
   }
 
+  // Antes de que el texto salga de la app: aviso si quedan datos de pacientes sin revisar
+  const puedeSalir = items => F2M.anonPanel.antesDeEnviar(items);
+
   async function copiar() {
     const item = activo();
-    if (!item || item.estado !== "hecho") return;
+    if (!item || item.estado !== "hecho" || !(await puedeSalir([item]))) return;
     const ok = await A.copiar(item.markdown);
     if (ok) marcarGuardado([item]);
-    I.avisar(ok ? "Copiado. Pégalo en Claude o en el conocimiento de tu Proyecto." : "No se ha podido copiar. Usa «Descargar .md».");
+    I.avisar(ok ? "Copiado. Pégalo en Claude o en el conocimiento de tu Proyecto." : "No se ha podido copiar. Vuelve a pulsar «Copiar» o usa «Descargar .md».");
   }
 
-  function descargar() {
+  async function descargar() {
     const item = activo();
-    if (!item || item.estado !== "hecho") return;
+    if (!item || item.estado !== "hecho" || !(await puedeSalir([item]))) return;
     A.descargar(A.nombreMd(item.nombre), item.markdown);
     marcarGuardado([item]);
     I.avisar("Descargado: " + A.nombreMd(item.nombre));
@@ -266,24 +272,24 @@
 
   async function compartir() {
     const item = activo();
-    if (!item || item.estado !== "hecho") return;
+    if (!item || item.estado !== "hecho" || !(await puedeSalir([item]))) return;
     const r = await A.compartir(A.nombreMd(item.nombre), item.markdown);
     if (r === "ok") marcarGuardado([item]);
-    if (r === "error") I.avisar("No se ha podido compartir. Usa «Descargar .md».");
+    if (r === "error") I.avisar("No se ha podido compartir. Vuelve a pulsar «Compartir» o usa «Descargar .md».");
   }
 
   const listos = () => estado.items.filter(i => i.estado === "hecho");
 
-  function descargarZip() {
+  async function descargarZip() {
     const docs = listos();
-    if (!docs.length) return;
+    if (!docs.length || !(await puedeSalir(docs))) return;
     A.descargar("File2MD_documentos.zip", new Blob([A.zip(docs)], { type: "application/zip" }));
     marcarGuardado(docs);
   }
 
-  function unirTodo() {
+  async function unirTodo() {
     const docs = listos();
-    if (!docs.length) return;
+    if (!docs.length || !(await puedeSalir(docs))) return;
     A.descargar("File2MD_recopilacion.md", A.unir(docs));
     marcarGuardado(docs);
     I.avisar(`${docs.length} documentos unidos en un solo .md`);
@@ -356,7 +362,7 @@
 
   // Ctrl/⌘ + V fuera de los cuadros de texto: convierte directamente lo pegado (también capturas)
   function pegarEnCualquierSitio(e) {
-    if ($("dlg-pegar").open || $("dlg-info").open) return;
+    if (document.querySelector("dialog[open]")) return;
     if (e.target && e.target.closest && e.target.closest("textarea, input, select, [contenteditable='true']")) return;
     const archivos = Array.from((e.clipboardData && e.clipboardData.files) || []);
     if (archivos.length) { e.preventDefault(); anadirArchivos(archivos); return; }
@@ -460,10 +466,10 @@
       const ok = await A.copiar(F2M.calidad.instruccionClaude(item.nombre));
       I.avisar(ok ? "Instrucción copiada: abre Claude, adjunta el documento original y pégala." : "No se ha podido copiar la instrucción.");
     });
-    $("btn-dividir").addEventListener("click", () => {
+    $("btn-dividir").addEventListener("click", async () => {
       const item = activo();
       const partes = item ? A.dividir(item.markdown, item.nombre) : [];
-      if (partes.length < 2) return;
+      if (partes.length < 2 || !(await puedeSalir([item]))) return;
       const base = F2M.utilidades.nombreSeguro(F2M.utilidades.nombreBase(item.nombre));
       A.descargar(`${base}_capitulos.zip`, new Blob([F2M.utilidades.crearZip(partes)], { type: "application/zip" }));
       marcarGuardado([item]);
@@ -515,6 +521,10 @@
     F2M.vistas.iniciar(activo);
     F2M.portada.iniciar({ alEmpezar: () => $("zona").focus(), alVerEjemplo: cargarEjemplo });
     $("btn-portada").addEventListener("click", () => F2M.portada.mostrar());
+    F2M.anonPanel.iniciar({
+      activo, seleccionar, avisar: I.avisar,
+      actualizar: (item, cambios) => { Object.assign(item, cambios); F2M.panelClaude.olvidarRelleno(); pintar(); }
+    });
     iniciarHerramientas();
     iniciarDatosDocumento();
     iniciarOpciones();
