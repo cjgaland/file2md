@@ -1,5 +1,11 @@
 # Historial de versiones de File2MD
 
+## v1.2.2 · 28/11/2026
+
+- Corregido (iPhone/iPad con la app instalada): «Ver manual» seguía abriendo el manual dentro de la app sin forma de volver. Ahora el manual y el historial de versiones se muestran en un cuadro a pantalla completa con el botón **«Volver a File2MD»**, sin salir de la app (los documentos cargados siguen ahí).
+- «Descargar manual» en el iPhone abre el menú «Compartir» para guardar el PDF en Archivos.
+- Por si el manual llegara a abrirse fuera del cuadro dentro de la app, ahora muestra arriba un botón «Volver a File2MD».
+
 ## v1.2.1 · 28/11/2026
 
 - Corregido: la portada mostraba una versión antigua escrita a mano; ahora toma la versión real de la app.

@@ -387,17 +387,8 @@
     });
   }
 
-  function ajustarEnlacesManual() {
-    if (!A.esAppInstaladaIOS()) return;
-    for (const a of document.querySelectorAll('a[href^="docs/manual"]')) {
-      a.removeAttribute("download");
-      a.target = "_blank";
-      a.rel = "noopener";
-    }
-  }
-
   function iniciarInfo() {
-    ajustarEnlacesManual();
+    F2M.visorAyuda.iniciar();                 // iPhone/iPad instalada: manual e historial dentro de la app
     const dlg = $("dlg-info");
     const correo = `mailto:${F2M.config.correoSugerencias}?subject=${encodeURIComponent("Sugerencia – File2MD v" + V.VERSION)}`;
     for (const id of ["pie-sugerencias", "info-sugerencias"]) $(id).href = correo;

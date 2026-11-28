@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' data: blob:; img-src 'self' data: blob:; style-src 'self'; font-src 'self'; object-src 'none'; frame-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' data: blob:; img-src 'self' data: blob:; style-src 'self'; font-src 'self'; object-src 'none'; frame-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>File2MD · Documentos a Markdown para Claude</title>
   <meta name="description" content="Convierte PDF, Word, Google Docs, PowerPoint, Excel y más a Markdown limpio para Claude. Todo ocurre en tu dispositivo: no se sube nada.">
@@ -292,6 +292,16 @@
     </div>
   </dialog>
 
+  <!-- Manual e historial dentro de la app (solo iPhone/iPad instalada: visor-ayuda.js) -->
+  <dialog id="dlg-visor" class="dialogo dialogo-visor" aria-labelledby="visor-titulo">
+    <div class="visor-cabecera">
+      <button type="button" class="boton" id="btn-cerrar-visor">← Volver a File2MD</button>
+      <h2 id="visor-titulo">Manual de File2MD</h2>
+    </div>
+    <iframe id="visor-marco" class="visor-marco" title="Manual de File2MD" hidden></iframe>
+    <div id="visor-texto" class="visor-texto vista-previa" hidden></div>
+  </dialog>
+
   <!-- Revisar datos personales (anonimizar) -->
   <dialog id="dlg-anon" class="dialogo dialogo-grande dialogo-anon" aria-labelledby="anon-titulo" aria-describedby="anon-ayuda">
     <div class="dialogo-marco anon-marco">
@@ -399,6 +409,7 @@
   <script src="js/anonimizar-panel.js"></script>
   <script src="js/vistas.js"></script>
   <script src="js/movil.js"></script>
+  <script src="js/visor-ayuda.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

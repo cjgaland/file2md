@@ -52,7 +52,9 @@
   .faq h3 { margin:0 0 .15em; font-size:1.05rem; color:var(--tinta); }
   .faq p { margin:.1em 0; }
   footer.cierre { margin-top:3em; padding-top:1em; border-top:1px solid var(--linea); color:var(--tinta2); font-size:.9rem; text-align:center; }
-  @media (max-width:640px) { body { padding:18px; } .columnas { grid-template-columns:1fr; } nav.indice ol { columns:1; } .portada h1 { font-size:2.4rem; } }
+  .volver-app { position:sticky; top:0; z-index:5; display:block; margin:-32px -40px 16px; padding:calc(10px + env(safe-area-inset-top)) 18px 10px; background:var(--arcilla); color:#fff; font-weight:700; text-decoration:none; }
+  .volver-app[hidden] { display:none; }
+  @media (max-width:640px) { body { padding:18px; } .volver-app { margin:-18px -18px 12px; } .columnas { grid-template-columns:1fr; } nav.indice ol { columns:1; } .portada h1 { font-size:2.4rem; } }
   @media print {
     @page { size:A4; margin:16mm 15mm; }
     html,body { background:#fff; }
@@ -67,16 +69,25 @@
     details { border-style:solid; }
     a { color:var(--arcilla); text-decoration:none; }
     * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .volver-app { display:none !important; }
   }
 </style>
 </head>
 <body>
+<!-- Si el manual llega a abrirse dentro de la app instalada (sin barra del navegador), botón para volver -->
+<a class="volver-app" id="volver-app" href="../" hidden>← Volver a File2MD</a>
+<script>
+  (function () {
+    var instalada = navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+    if (instalada && window.top === window) document.getElementById("volver-app").hidden = false;
+  })();
+</script>
 
 <header class="portada">
   <img src="../img/iconos/icono.svg" alt="Icono de File2MD">
   <h1>File2MD</h1>
   <p class="sub">Documentos a Markdown para Claude</p>
-  <p><span class="etiqueta">Versión 1.2.1</span></p>
+  <p><span class="etiqueta">Versión 1.2.2</span></p>
   <p>28/11/2026</p>
   <p style="margin-top:2em"><strong>Manual de usuario</strong></p>
   <p>Autor: Carlos J. Galán Doval</p>
@@ -157,7 +168,7 @@
   <li>Si vuelves a convertir el documento, se pierde la anonimización (la app te lo pregunta antes).</li>
 </ul>
 <div class="caja aviso"><p><span class="t">Seudonimización, no anonimización.</span> Lo que hace esta función es sustituir los identificadores por marcas: según el RGPD (art. 4.5 y considerando 26) el texto sigue siendo un dato personal de salud. Reduce el riesgo, no lo elimina. La detección es una ayuda: un nombre sin etiqueta ni tratamiento puede pasar desapercibido, y lo que no parece un dato (lugares, profesión, fechas de ingreso, diagnósticos poco frecuentes) también puede identificar a alguien. <strong>Lee siempre el texto entero antes de subirlo.</strong> Cambia el Markdown, no el archivo original (ojo con «Que lo transcriba Claude», que usa el original). En uso profesional, consulta al Delegado de Protección de Datos del SAS antes de subir documentos clínicos a servicios no corporativos. Las marcas solo viven en la memoria de la pestaña: al cerrarla, vaciar la lista o quitar el último documento se olvidan.</p></div>
-<p>Si necesitas conservar el formato del Word o PDF original, datos ficticios verosímiles o una tabla de correspondencia cifrada, usa el <a href="https://cjgaland.github.io/anonimizador-rgpd-web/">Anonimizador RGPD</a>.</p>
+<p>Si necesitas conservar el formato del Word o PDF original, datos ficticios verosímiles o una tabla de correspondencia cifrada, usa el <a href="https://cjgaland.github.io/anonimizador-rgpd-web/" target="_blank" rel="noopener">Anonimizador RGPD</a>.</p>
 
 <h2 id="primeros-pasos" class="nueva-pagina">3. Primeros pasos: las tres columnas</h2>
 <p>La primera vez que abres la app aparece una <strong>portada de bienvenida</strong> con dos botones: «Empezar» y «Ver un ejemplo». Puedes volver a verla cuando quieras pulsando el <strong>logotipo de la cabecera</strong>.</p>
@@ -418,11 +429,11 @@
 <div class="faq"><h3>21. ¿Se guarda la relación entre las marcas y los datos reales?</h3><p>No. Solo vive en la memoria de la pestaña mientras trabajas, para que el mismo dato reciba la misma marca en todos tus documentos. Al cerrar la pestaña o vaciar la lista se olvida.</p></div>
 
 <h2 id="contacto">Contacto y sugerencias</h2>
-<p>¿Has encontrado un error o tienes una idea para mejorar File2MD? Usa el botón <strong>«Enviar sugerencias»</strong> del pie de la aplicación o escribe a <a href="mailto:cjgaland@gmail.com">cjgaland@gmail.com</a>.</p>
+<p>¿Has encontrado un error o tienes una idea para mejorar File2MD? Usa el botón <strong>«Enviar sugerencias»</strong> del pie de la aplicación o escribe a <a href="mailto:cjgaland@gmail.com" target="_blank" rel="noopener">cjgaland@gmail.com</a>.</p>
 <p>Si es un fallo con un documento concreto, cuéntame el formato y el mensaje que aparece, pero <strong>no adjuntes documentos con datos de pacientes</strong>.</p>
 
 <footer class="cierre">
-  File2MD v1.2.1 · 28/11/2026 · Creada por Carlos J. Galán Doval<br>
+  File2MD v1.2.2 · 28/11/2026 · Creada por Carlos J. Galán Doval<br>
   Usa pdf.js (Mozilla, Apache-2.0), mammoth.js (BSD-2), Turndown (MIT), marked (MIT) y Tesseract.js (Apache-2.0).
 </footer>
 

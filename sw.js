@@ -11,7 +11,7 @@
 // ============================================================
 "use strict";
 
-const VERSION = "1.2.1";
+const VERSION = "1.2.2";
 const CACHE = "file2md-v" + VERSION;
 const CACHE_RECURSOS = "file2md-recursos-pdfjs6.5.438-tesseract7.0.0";
 const CACHE_COMPARTIDOS = "file2md-compartidos";        // tránsito de «Compartir»: se borra al leerlo
@@ -23,7 +23,7 @@ const NUCLEO = [
   "css/estilos.css", "css/editor.css", "css/original.css", "css/portada.css", "css/anonimizar.css",
   "js/tema.js", "js/config.js", "js/datos.js", "js/vista-previa.js", "js/acciones.js",
   "js/version.js", "js/interfaz.js", "js/app.js", "js/resaltado.js", "js/original.js", "js/calidad.js",
-  "js/portada.js", "js/compartido.js", "js/panel-claude.js", "js/vistas.js", "js/movil.js",
+  "js/portada.js", "js/compartido.js", "js/panel-claude.js", "js/vistas.js", "js/movil.js", "js/visor-ayuda.js",
   "js/anonimizar-nombres.js", "js/anonimizar-reglas.js", "js/anonimizar-tablas.js", "js/anonimizar-detector.js", "js/anonimizar-marcas.js",
   "js/anonimizar-revision.js", "js/anonimizar-panel.js",
   "js/conversores/utilidades.js", "js/conversores/html.js", "js/conversores/docx.js", "js/conversores/doc.js",

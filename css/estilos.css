@@ -518,3 +518,19 @@ kbd { font: 12px var(--mono); padding: 1px 5px; border: 1px solid var(--linea-fu
   .md h1, .md h2, .md h3 { break-after: avoid; }
   .solo-impresion { display: block; font: 9pt var(--sans); color: #555; border-bottom: 1px solid #999; padding-bottom: 4px; margin-bottom: 12px; }
 }
+
+/* ---------- v1.2.2 · Manual e historial dentro de la app (iPhone/iPad instalada) ---------- */
+.dialogo-visor {
+  width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0;
+  border: 0; border-radius: 0; overflow: hidden; display: none; flex-direction: column;
+}
+.dialogo-visor[open] { display: flex; }
+.dialogo-visor [hidden] { display: none !important; }
+.visor-cabecera {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--linea); background: var(--papel-2);
+  padding: calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));
+}
+.visor-cabecera .boton { min-height: 44px; }
+.visor-cabecera h2 { margin: 0; font-size: 17px; }
+.visor-marco { flex: 1; min-height: 0; width: 100%; border: 0; background: #fff; }
+.visor-texto { flex: 1; min-height: 0; overflow: auto; padding-bottom: calc(32px + env(safe-area-inset-bottom)); }

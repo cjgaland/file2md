@@ -202,5 +202,5 @@
     });
   }
 
-  F2M.acciones = { nombreMd, copiar, descargar, esAppInstaladaIOS, puedeCompartir, compartir, unir, zip, conCabecera, dividir };
+  F2M.acciones = { nombreMd, copiar, descargar, esAppInstaladaIOS, compartirComoArchivo, puedeCompartir, compartir, unir, zip, conCabecera, dividir };
 })(typeof globalThis !== "undefined" ? globalThis : this);

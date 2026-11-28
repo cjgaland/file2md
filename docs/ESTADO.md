@@ -1,9 +1,9 @@
-# Estado del proyecto — File2MD (v1.2.0) · actualizado 2026-11-28
+# Estado del proyecto — File2MD (v1.2.2) · actualizado 2026-11-28
 
 ## Visión y alcance
 PWA personal de Carlos J. Galán Doval que convierte documentos (PDF, Word .docx/.doc, Google Docs pegado, ODT/ODS, RTF, PowerPoint, Excel, HTML, TXT/MD, CSV, fotos con OCR) a Markdown limpio para usarlo en Proyectos de Claude, ahorrando tokens y evitando errores de lectura.
 Todo ocurre **en el navegador**: ningún documento se sube ni se guarda (solo opciones y tema en localStorage).
-Publicada en https://cjgaland.github.io/file2md/ · repositorio público `cjgaland/file2md` · etiquetas v1.0.0, v1.1.0 y v1.2.0.
+Publicada en https://cjgaland.github.io/file2md/ · repositorio público `cjgaland/file2md` · etiquetas v1.0.0, v1.1.0, v1.2.0, v1.2.1 y v1.2.2.
 
 ## Arquitectura y relaciones con otros proyectos
 - HTML + CSS + JS sin frameworks ni compilación. Módulos clásicos que cuelgan de `window.F2M` (ver `CLAUDE.md`).
@@ -29,6 +29,7 @@ Publicada en https://cjgaland.github.io/file2md/ · repositorio público `cjgala
 | 2026-11-28 | Aviso antes de copiar/descargar/compartir/unir/dividir si quedan identificadores, contacto o personas no profesionales sin revisar; una vez por texto (vuelve si se edita) | Decisión de Carlos + revisión sanitaria |
 | 2026-11-28 | Se presenta como **seudonimización** (RGPD art. 4.5, cdo. 26) con mención al DPD del SAS; botones siguen llamándose «Anonimizar…» | Revisión sanitaria; renombrar botones queda a criterio de Carlos |
 | 2026-11-28 | No se calcula la edad a partir de la fecha de nacimiento | Con la fecha actual, un informe antiguo daría una edad errónea (riesgo clínico) |
+| 2026-11-28 | En la app instalada en iPhone/iPad, manual e historial en un cuadro dentro de la app (`visor-ayuda.js`, iframe con `frame-src 'self'`) y descargas por «Compartir» | iOS abre los enlaces internos dentro de la app sin botón para volver (v1.2.1 con `target=_blank` no bastó) |
 
 ## Secciones / sesiones dependientes
 | Sección | Estado | Ficheros principales | Última sesión | Pendiente |
@@ -63,6 +64,6 @@ Publicada en https://cjgaland.github.io/file2md/ · repositorio público `cjgala
 - Tests: `npm install` y `npm test` (95 tests, 33 de anonimización).
 
 ## Próximos pasos
-1. Carlos prueba la v1.2.0 en iPhone y Android (Actualizar, anonimizar un informe ficticio, «Compartir»).
+1. Carlos prueba la v1.2.2 en iPhone (Ver manual → «Volver a File2MD», Descargar manual → Compartir) y Android (anonimizar un informe ficticio, «Compartir»).
 2. Pendientes de la anonimización (arriba), si Carlos los quiere.
 3. Pendientes menores cuando haya una versión de mantenimiento (v1.2.1).
